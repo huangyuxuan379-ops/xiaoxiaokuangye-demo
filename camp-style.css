@@ -1,0 +1,261 @@
+/* Frontier surfaces use stone, moss and copper around the original world coordinates. */
+.game-app {
+  --frontier-ink: #273b35;
+  --frontier-muted: #52625a;
+  --frontier-stone: #eeede4;
+  --frontier-ivory: #f7f6ed;
+  --frontier-line: #b5bbad;
+  --frontier-night: #263b37;
+  --frontier-slate: #334b45;
+  --frontier-night-line: #627e71;
+  --frontier-light: #f5f3e6;
+  --frontier-light-muted: #d0d9cb;
+  --frontier-moss: #48624a;
+  --frontier-moss-hover: #3d5640;
+  --frontier-copper: #b5865e;
+  --frontier-light-copper: #e9bd91;
+  --ink: var(--frontier-ink);
+  --serif: var(--sans);
+  --view-bar: 58px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--frontier-ink);
+  font-family: var(--sans);
+  background: var(--frontier-stone);
+}
+.game-app :focus-visible { outline: 2px solid #976945; outline-offset: 2px; }
+.game-app :is(.brand-text strong, .island-name h1, #task-title, .hand h2, .clock-copy strong, .dialog-head h2, .drawer-head h2, .card-name) { letter-spacing: 0; }
+.game-app .topbar { border-color: #547064; background: var(--frontier-night); }
+.game-app .brand-text strong { color: var(--frontier-light); font-weight: 780; }
+.game-app .brand-text small { color: var(--frontier-light-muted); }
+.game-app .topbar .camp-emblem { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #907457; border-radius: 6px; background: #e0d7bb; box-shadow: none; transform: none; }
+.game-app .camp-emblem svg { display: block; width: 28px; height: 28px; }
+.game-app .nav-button { border: 1px solid #658073; border-radius: 6px; background: #263b37ed; color: var(--frontier-light); box-shadow: none; }
+.game-app .nav-button:is(:hover, :focus-visible) { background: var(--frontier-slate); }
+.game-app #sample-exit { border-color: #a88768; background: #4e493d; color: #fff4e4; }
+.game-app :is(.topbar, .scene, .view-nav, .journal, dialog[data-mode="founders"]) :focus-visible { outline-color: var(--frontier-light-copper); }
+
+.game-app .scene { border-color: #6d8175; background: linear-gradient(155deg, #576c6b, #8fa29a 56%, #b9c4ac); }
+.game-app .scene::before { background: url("assets/sky-frontier.webp") center 48% / cover no-repeat; }
+.game-app .scene::after { background: linear-gradient(180deg, #263b372e, transparent 28%, transparent 78%, #30494029); }
+.game-app .scene .island-name { padding-inline: 5px 8px; border: 1px solid var(--frontier-night-line); border-radius: 6px; background: #263b37ee; }
+.game-app .island-name h1 { color: var(--frontier-light); font-size: clamp(15px, 4.4vw, 21px); text-shadow: none; }
+.game-app .island-name small { color: var(--frontier-light-muted); }
+.game-app .island-icon { border-color: #9eab95; background: #466055; color: #f2e6cb; }
+.game-app .scene .climate, .game-app .scene .territory-toggle, .game-app .scene-actions button, .game-app .map-tools button, .game-app[data-cinema] #cinema-toggle { border: 1px solid var(--frontier-night-line); border-radius: 6px; background: #263b37ed; color: var(--frontier-light); box-shadow: none; }
+.game-app .scene .climate :is(strong, small) { color: var(--frontier-light); }
+.game-app .scene .climate:is(.drag-ready, .tutorial-climate) { outline-color: var(--frontier-light-copper); background: #4e5540; }
+.game-app .scene :is(.territory-toggle, .scene-actions button)[aria-pressed="true"] { border-color: #9bab8e; background: #425b4b; color: var(--frontier-light); }
+.game-app .scene-actions button:is(:hover, :focus-visible), .game-app .map-tools button:is(:hover, :focus-visible) { background: var(--frontier-slate); }
+.game-app .map-tools { border-color: #678176; background: #263b37ed; }
+.game-app .scene-bottom > p, .game-app .life-feed { border-color: #677e72; border-radius: 5px; background: #263b37ed; color: var(--frontier-light); }
+.game-app .life-feed button { background: #425c4e; color: var(--frontier-light); }
+.game-app .scene-bottom .map-error { border-color: #ac816a; background: #5d443b; color: #fff1df; }
+.game-app .scene .placement-bar { border-color: #9eaa94; background: #eceee3; color: var(--frontier-ink); }
+
+.game-app .button, .game-app .camp-project {
+  min-height: 44px;
+  border: 1px solid #9ba69a;
+  border-radius: 6px;
+  color: var(--frontier-ink);
+  background: #e2e8df;
+  box-shadow: none;
+  font-weight: 730;
+}
+.game-app .button:is(.primary, .bright), .game-app #task-action, .game-app .hand-head .button {
+  border: 1px solid #aa855e;
+  border-radius: 6px;
+  background: var(--frontier-moss);
+  color: var(--frontier-light);
+  box-shadow: none;
+}
+.game-app .button:is(.primary, .bright):not(:disabled):hover, .game-app #task-action:not(:disabled):hover { background: var(--frontier-moss-hover); }
+.game-app .button.run-button, .game-app .clock-actions .button { border-color: #9ba69a; background: #dce7da; color: var(--frontier-ink); }
+.game-app .button.quiet { background: #e5e9df; color: var(--frontier-ink); }
+
+.game-app[data-camp] #camp-console { order: -2; }
+.game-app[data-camp] :is(#first-task, #starter-result) { display: none; }
+.game-app[data-camp="choose"] :is(.hand, .clockbar, .view-nav, .journal-drawer, .map-tools, .territory-toggle, .climate, #scene-tip) { display: none; }
+.game-app[data-camp-phase="place"] .map-tools { display: none; }
+.game-app[data-camp="choose"] .shell { padding-bottom: 10px; }
+.game-app[data-camp="active"] #camp-console { order: 0; }
+.game-app[data-camp="active"] .clockbar { order: 1; }
+.game-app[data-camp="active"] .clockbar:not(:has(#disaster-warning:not([hidden]), #buff-indicator:not([hidden]))) { display: none; }
+.game-app[data-camp="active"] .clockbar > :not(#disaster-warning, #buff-indicator) { display: none; }
+.game-app #camp-console {
+  min-width: 0;
+  display: grid;
+  gap: 7px;
+  margin: 0 -2px;
+  padding: 10px 10px 11px;
+  border: 1px solid var(--frontier-line);
+  border-top: 2px solid #a38460;
+  border-radius: 0 0 7px 7px;
+  background: var(--frontier-ivory);
+  overflow-wrap: anywhere;
+}
+.game-app #camp-status { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; color: var(--frontier-muted); font-size: 12px; line-height: 1.4; }
+.game-app #camp-status .camp-heading { color: var(--frontier-ink); font-size: 16px; font-weight: 800; }
+.game-app[data-camp="choose"] #camp-status .camp-heading { font-size: clamp(19px, 5.5vw, 24px); }
+.game-app .camp-season { padding-inline-start: 6px; border-inline-start: 1px solid #a4ae9d; font-size: 11px; font-weight: 730; }
+.game-app .camp-resources { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+.game-app .camp-resources > span { padding: 1px 5px; border-radius: 3px; background: #e5e9de; color: #43574b; }
+.game-app #camp-status:empty, .game-app #camp-event:empty, .game-app #camp-objectives:empty { display: none; }
+.game-app #camp-objectives { color: #3d4f46; font-size: 13px; line-height: 1.45; }
+.game-app #camp-event {
+  display: grid;
+  gap: 2px;
+  padding: 5px 7px;
+  border: 1px solid #c4c7b8;
+  border-inline-start: 2px solid #987c5c;
+  border-radius: 4px;
+  background: #ebece2;
+  color: #3d4e45;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.game-app #camp-event:has(> span + span) > span:first-child { color: #34573e; font-weight: 700; }
+.game-app #camp-event[data-tone="danger"] { border-color: #ba9c88; background: #eee3d8; color: #663f31; }
+.game-app :is(.camp-upgrades, .camp-actions) { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(90px, 100%), 1fr)); gap: 5px; }
+.game-app .camp-actions:not(:has(button:not([hidden]))) { display: none; }
+.game-app :is(.camp-upgrades, .camp-actions) button { min-width: 0; min-height: 44px; padding: 4px 5px; font-size: 13px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+.game-app .camp-project { display: grid; place-content: center; background: #ecece3; }
+.game-app .camp-project small { color: #495c50; font-size: 11px; }
+.game-app .camp-project.upgrade-ready { border-color: #78946e; background: #dce9d6; color: #304d36; }
+.game-app :is(.camp-actions, .camp-upgrades) button:disabled, .game-app .founder-confirm:disabled { opacity: 1; border-color: #a8b0a2; background: #e0e5dc; color: #505f54; }
+.game-app[data-camp="choose"] .camp-actions .button { font-size: 14px; }
+
+.game-app .camp-world { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.game-app :is(.camp-landmark, .camp-unit) { position: absolute; left: var(--x); top: var(--y); z-index: var(--rank, 3); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; transform: translate(-50%, -80%); border: 0; border-radius: 6px; background: transparent; }
+.game-app .camp-landmark { width: 58px; height: 58px; pointer-events: auto; }
+.game-app .camp-unit.founder-portrait { width: 34px; height: 51px; pointer-events: none; filter: drop-shadow(0 2px 1px #2942385c); }
+.game-app button.camp-unit { min-width: 44px; min-height: 44px; pointer-events: auto; }
+.game-app :is(.camp-landmark, .camp-unit) > :is(svg, img) { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px #293e3460); }
+.game-app :is(.camp-landmark, .camp-unit) > small { position: absolute; bottom: -1px; max-width: 84px; padding: 1px 4px; border: 1px solid #738779; border-radius: 4px; background: var(--frontier-night); color: var(--frontier-light); font-size: 9px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.game-app[data-cinema] :is(.camp-landmark, button.camp-unit) { pointer-events: none; }
+.game-app[data-cinema] #camp-console, .game-app[data-cinema] :is(.camp-landmark, .camp-unit) > small { display: none; }
+
+.game-app dialog { border: 1px solid #a0aa99; border-radius: 8px; background: var(--frontier-ivory); box-shadow: 0 12px 32px #20332b57; color: var(--frontier-ink); }
+.game-app dialog::backdrop { background: #25383091; }
+.game-app .dialog-head h2 { color: var(--frontier-ink); }
+.game-app .dialog-head .eyebrow { color: #79593e; }
+.game-app .close { border-color: #a8b19f; background: #e6e9de; color: var(--frontier-ink); }
+.game-app dialog[data-mode="founders"] {
+  width: min(610px, calc(100% - 16px));
+  border-color: #8c7d63;
+  background: var(--frontier-night);
+  color: var(--frontier-light);
+}
+.game-app dialog[data-mode="founders"] .dialog-head h2 { color: var(--frontier-light); }
+.game-app dialog[data-mode="founders"] .dialog-head .eyebrow { color: var(--frontier-light-copper); }
+.game-app dialog[data-mode="founders"] .close { border-color: #7a9183; background: var(--frontier-slate); color: var(--frontier-light); }
+.game-app .founder-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.game-app .founder-card {
+  --founder-tone: #b0957b;
+  --founder-well: #9b8c75;
+  min-width: 0;
+  min-height: 44px;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  gap: 3px;
+  padding: 4px 4px 7px;
+  border: 1px solid #819086;
+  border-radius: 6px;
+  background: #31483f;
+  color: var(--frontier-light);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.game-app :is(.founder-card, .camp-unit)[data-clan="elf"] { --founder-x: 50%; --founder-tone: #a7af8b; --founder-well: #879375; }
+.game-app :is(.founder-card, .camp-unit)[data-clan="human"] { --founder-x: 100%; --founder-tone: #96a9ae; --founder-well: #7d9499; }
+.game-app .founder-card:hover { background: #3d554a; }
+.game-app .founder-card[aria-pressed="true"] { border-color: var(--frontier-light-copper); background: #4c5845; box-shadow: inset 0 0 0 1px var(--frontier-light-copper); }
+.game-app .founder-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 10px;
+  height: 6px;
+  transform: rotate(-45deg);
+  border: solid #fff3de;
+  border-width: 0 0 2px 2px;
+  filter: drop-shadow(0 1px 1px #20332e);
+  pointer-events: none;
+}
+.game-app .founder-portrait { display: block; background: url("assets/founders-frontier.webp") var(--founder-x, 0%) center / 300% 100% no-repeat; }
+.game-app .founder-card .founder-portrait {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 1px solid var(--founder-tone);
+  border-radius: 3px;
+  background-color: var(--founder-well);
+  background-clip: padding-box;
+}
+.game-app .founder-card .founder-name { padding-top: 1px; font-size: clamp(13px, 3.8vw, 17px); font-weight: 790; line-height: 1.2; }
+.game-app .founder-card .founder-trait { color: var(--frontier-light-muted); font-size: 11px; line-height: 1.35; }
+.game-app .founder-detail { margin: 10px 0 8px; color: var(--frontier-light-muted); font-size: 13px; line-height: 1.5; }
+.game-app .founder-confirm { width: 100%; }
+.game-app .upgrade-preview { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--frontier-muted); }
+.game-app .upgrade-preview .camp-art { width: min(39%, 120px); height: auto; }
+
+.game-app .playfield > :is(.hand, .clockbar) { border-color: var(--frontier-line); background: var(--frontier-stone); }
+.game-app[data-onboarding-step] .playfield > #first-task, .game-app #starter-result { border-color: var(--frontier-line); background: var(--frontier-ivory); }
+.game-app :is(.hand h2, .clock-copy strong, #task-title) { color: var(--frontier-ink); }
+.game-app .hand h2 small { border-color: #acb6a7; }
+.game-app :is(#task-note, #hand-guide, #placement-readout, .hand h2 small, .clock-copy small, .season-note, .empty-hand) { color: var(--frontier-muted); }
+.game-app #task-step { color: #75583f; border-color: #a78968; }
+.game-app .season-chip { border-color: #aab6a6; background: #edeee5; color: #465a4d; }
+.game-app .season-chip.current { border-color: #839c80; background: #dce8d8; color: #304c36; }
+.game-app .disaster-warning { border-color: #b1947f; background: #f1e8dc; color: #624137; }
+.game-app .buff-indicator { border-color: #a0a994; background: #e8ebdf; color: #435747; }
+.game-app .view-nav { border-color: #638074; background: var(--frontier-night); box-shadow: none; }
+.game-app .view-nav button { color: var(--frontier-light-muted); }
+.game-app .view-nav button[aria-pressed="true"] { border-color: transparent; background: transparent; color: #ffe3c3; }
+.game-app .view-nav button[aria-pressed="true"]::before { background: var(--frontier-copper); }
+.game-app .journal-drawer { border-color: #96a390; background: var(--frontier-stone); color: var(--frontier-ink); }
+.game-app .drawer-content .journal { border-color: var(--frontier-night-line); background: var(--frontier-night); }
+.game-app .drawer-content :is(.tribe-journal, .relations-journal, .federation-journal) { border-color: var(--frontier-line); background: var(--frontier-ivory); }
+.game-app .drawer-content :is(.tribe-entry, .relation-entry, .federation-member, .federation-project) { background: #edeee5; }
+.game-app .subtabs { border-color: var(--frontier-line); background: #e1e7dc; }
+.game-app .subtabs button:is([aria-pressed="true"], [aria-selected="true"]) { border-color: #8c9e8b; background: #f2f4ea; color: #334d3f; }
+
+.game-app .card-theme { --card-face: #f1f0e7; --card-edge: #9aa898; --card-ink: #35483d; }
+.game-app .card-theme.card-life { --card-face: #e5ebdb; --card-edge: #819776; --card-ink: #334a35; }
+.game-app .card-theme:is(.card-land, .card-terrain, .card-building) { --card-face: #ece4d5; --card-edge: #a2896d; --card-ink: #554635; }
+.game-app .card-theme.card-weather { --card-face: #e3ebeb; --card-edge: #82979d; --card-ink: #345057; }
+.game-app .card-theme:is(.buff-card, .card-buff) { --card-face: #ebe7ed; --card-edge: #9e8da1; --card-ink: #55495a; }
+.game-app .card-theme:is(.prepare-card, .card-prepare) { --card-face: #f0e4da; --card-edge: #aa8c7b; --card-ink: #674b3e; }
+.game-app .paper-card, .game-app .hand-card.card-theme { border-radius: 5px; background: var(--card-face); box-shadow: none; }
+.game-app .paper-card::before { content: none; }
+.game-app .card-art { border-color: var(--card-edge, #9aa898); border-radius: 4px; background: radial-gradient(ellipse at 50% 28%, #f6f5ec, var(--card-face, #e8ebe0) 72%); }
+.game-app .card-category { border-color: var(--card-edge); background: #f8f8f0; }
+.game-app .card-role { color: #49574e; }
+.game-app .hand-cards { scrollbar-color: #8c9a8b transparent; }
+.game-app .hand-card.card-theme { min-height: 44px; border-color: var(--card-edge); }
+.game-app .hand-card.card-theme[aria-pressed="true"] { border-color: #6d865f; background: #dfe9d9; box-shadow: inset 0 0 0 1px #6d865f; }
+.game-app .deck-choice[aria-pressed="true"] .paper-card { border-color: #66805c; box-shadow: inset 0 0 0 1px #66805c; }
+.game-app :is(.card-detail-rules, .draw-first-note) { border-color: var(--frontier-line); background: #eaece1; color: #405247; }
+
+@media (max-width: 740px) {
+  .game-app:not([data-cinema]) .topbar { background: linear-gradient(180deg, #263b37f5 0, #263b37e3 57%, #263b378a 91%, #263b3700); }
+  .game-app[data-camp="choose"]:not([data-cinema]) #scene { height: clamp(278px, calc(100vh - 157px), 665px); height: clamp(278px, calc(100dvh - 157px), 665px); }
+  .game-app[data-camp="active"]:not([data-cinema]) #scene { height: clamp(260px, calc(100vh - 326px), 550px); height: clamp(260px, calc(100dvh - 326px), 550px); }
+  .game-app[data-camp-phase="place"]:not([data-cinema]) #scene { height: clamp(273px, calc(100vh - 292px), 550px); height: clamp(273px, calc(100dvh - 292px), 550px); }
+  .game-app[data-camp="active"]:not([data-cinema]) .scene-actions { inset: auto auto 54px 7px; }
+  .game-app[data-camp-phase="grow"] .map-tools { inset: auto 7px 54px auto; flex-flow: row nowrap; max-width: none; }
+  .game-app[data-camp="active"]:is(.is-placing, :has(.board.placing)) .map-tools { visibility: hidden; }
+  .game-app[data-camp-phase="place"] #hand-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .game-app[data-camp-phase="place"] .hand-card.card-theme { width: auto; min-width: 0; max-width: none; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; padding: 4px 3px; }
+  .game-app[data-camp-phase="place"] .hand-card.card-theme .card-art { width: min(100%, 54px); height: 50px; }
+  .game-app[data-camp-phase="place"] .hand-card.card-theme .card-name { display: block; text-align: center; }
+  .game-app[data-camp-phase="place"] .hand-card.card-theme .card-role { text-align: center; -webkit-line-clamp: 1; }
+  .game-app #camp-console { padding: 7px 8px 9px; }
+}
+@media (max-width: 360px) {
+  .game-app .founder-grid { gap: 4px; }
+  .game-app .founder-card { padding-inline: 2px; }
+  .game-app .founder-card .founder-trait { font-size: 10px; }
+}

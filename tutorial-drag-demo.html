@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>新手教程拖拽与后续引导 Demo · 小小旷野</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #f7f1e3 0%, #e9dec8 62%, #d8cbb2 100%);
+      color: #1f2e28;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      padding: 20px 14px 40px;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; }
+    .hdr { text-align: center; margin-bottom: 22px; }
+    .hdr h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #203731; }
+    .hdr p { margin: 0; font-size: 13px; color: #5b6357; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(310px, 340px));
+      gap: 22px;
+      justify-content: center;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .grid { grid-template-columns: repeat(1, minmax(300px, 360px)); }
+    }
+    .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .col-badge {
+      font-size: 12.5px; font-weight: 800; color: #203731;
+      background: rgba(255, 252, 244, 0.94);
+      border: 1.5px solid #cbb68f;
+      padding: 5px 14px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(32, 28, 20, 0.1);
+    }
+    .col-badge.is-new { background: #e8f2df; border-color: #7ca362; color: #24461d; }
+    .col-note {
+      font-size: 11.5px; line-height: 1.48; color: #4e564c; text-align: center; max-width: 320px;
+    }
+
+    /* 竖屏游戏框 */
+    .phone {
+      position: relative;
+      width: 332px;
+      height: 620px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 3px solid #2b3833;
+      background: radial-gradient(circle at 50% 42%, #364940 0%, #202d28 65%, #161f1b 100%);
+      box-shadow: 0 20px 44px rgba(18, 24, 21, 0.34);
+      user-select: none;
+    }
+
+    /* 顶部 HUD 模拟 */
+    .hud-top {
+      position: absolute;
+      top: 12px; left: 10px; right: 10px;
+      z-index: 5;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(28, 39, 34, 0.84);
+      border: 1px solid rgba(226, 205, 162, 0.35);
+      color: #f6eedc;
+      font-size: 11px; font-weight: 700;
+    }
+    .hud-pill {
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(255, 250, 238, 0.12);
+      border: 1px solid rgba(255, 236, 190, 0.24);
+      transition: all 0.25s ease;
+    }
+    .hud-pill.is-soft-glow {
+      background: rgba(255, 226, 138, 0.28);
+      border-color: #ffe28a;
+      color: #fff8df;
+      box-shadow: 0 0 0 3px rgba(255, 226, 138, 0.32), 0 0 18px rgba(255, 226, 138, 0.72);
+      animation: softPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    /* 浮岛菱形舞台模拟 */
+    .island-iso {
+      position: absolute;
+      left: 50%; top: 44%;
+      width: 224px; height: 156px;
+      transform: translate(-50%, -50%);
+    }
+    .island-slab {
+      position: absolute; inset: 0;
+      clip-path: polygon(50% 0%, 100% 45%, 50% 90%, 0% 45%);
+      background: linear-gradient(160deg, #9db474 0%, #7d9658 62%, #677f45 100%);
+      box-shadow: inset 0 0 22px rgba(24, 34, 18, 0.32);
+    }
+    .island-earth {
+      position: absolute; inset: 0;
+      transform: translateY(15px);
+      clip-path: polygon(0% 45%, 50% 90%, 100% 45%, 100% 62%, 50% 100%, 0% 62%);
+      background: linear-gradient(180deg, #7b6346 0%, #5a4630 100%);
+    }
+    .island-altar {
+      position: absolute; left: 48%; top: 18%; transform: translate(-50%, -50%);
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 248, 232, 0.94); border: 1.5px solid #c9a55a;
+      font-size: 10.5px; font-weight: 800; color: #36291a;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.28);
+    }
+    .island-altar.is-soft-glow {
+      border-color: #ffe28a;
+      box-shadow: 0 0 0 4px rgba(255, 226, 138, 0.42), 0 0 20px rgba(255, 226, 138, 0.9);
+      animation: softPulse 1.4s ease-in-out infinite;
+    }
+    .drop-ring {
+      position: absolute; left: 56%; top: 50%;
+      width: 64px; height: 42px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 2.5px dashed #ffe694;
+      background: radial-gradient(circle, rgba(255, 232, 152, 0.42) 0%, rgba(255, 232, 152, 0.08) 70%);
+      box-shadow: 0 0 20px rgba(255, 226, 138, 0.72);
+      animation: ringPulse 1.4s ease-in-out infinite;
+      transition: all 0.2s ease;
+    }
+    .drop-ring.is-hover {
+      transform: translate(-50%, -50%) scale(1.16);
+      border-style: solid;
+      background: radial-gradient(circle, rgba(164, 232, 132, 0.56) 0%, rgba(164, 232, 132, 0.14) 70%);
+      border-color: #b7f58c;
+    }
+    .drop-ring.is-placed {
+      border-style: solid;
+      border-color: #c7f8a4;
+      background: radial-gradient(circle, rgba(164, 232, 132, 0.65) 0%, transparent 72%);
+      animation: none;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(0.96); opacity: 0.82; }
+      50% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+    }
+    .placed-deer {
+      position: absolute; left: 56%; top: 44%;
+      transform: translate(-50%, -50%);
+      padding: 3px 9px; border-radius: 999px;
+      background: #fffcf4; border: 1.5px solid #88a66b;
+      font-size: 11px; font-weight: 800; color: #243b24;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      display: none;
+    }
+    .placed-deer.is-show { display: block; animation: popIn 0.35s cubic-bezier(.22, 1.3, .36, 1); }
+    @keyframes popIn { from { transform: translate(-50%, -20%) scale(0.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+    /* 底部手牌槽 */
+    .hand-dock {
+      position: absolute;
+      left: 14px; right: 14px; bottom: 16px;
+      height: 116px;
+      border-radius: 18px;
+      background: rgba(250, 245, 233, 0.94);
+      border: 1.5px solid #d5c4a3;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 6;
+    }
+    .mini-card {
+      width: 68px; height: 96px;
+      border-radius: 10px;
+      border: 2px solid #c9a55a;
+      background: linear-gradient(180deg, #fffdf7 0%, #ede0c6 100%);
+      box-shadow: 0 4px 10px rgba(24, 20, 12, 0.25);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      cursor: grab;
+      touch-action: none;
+    }
+    .mini-card img { width: 100%; height: 64px; object-fit: cover; object-position: center 45%; pointer-events: none; }
+    .mini-card span {
+      flex: 1; display: grid; place-items: center;
+      font-size: 11px; font-weight: 800; color: #1f2e28;
+    }
+
+    /* 旧版黑幕锁屏 */
+    .old-dim-hole {
+      position: absolute;
+      left: 8px; right: 8px; bottom: 10px; height: 128px;
+      border-radius: 22px;
+      box-shadow: 0 0 0 999px rgba(10, 16, 14, 0.64), inset 0 0 0 2.5px #ffe28a;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hand-icon {
+      position: absolute;
+      width: 38px; height: 38px;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+    }
+    .hand-old-tap {
+      left: 162px; bottom: 48px;
+      animation: oldTap 1.1s ease-in-out infinite;
+    }
+    @keyframes oldTap {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-3px, -7px) scale(0.92); }
+    }
+
+    /* 新版：无黑幕 + 流动虚线弧形箭头 + 真实向上拖拽手势 */
+    .top-banner-hint {
+      position: absolute;
+      top: 62px; left: 50%; transform: translateX(-50%);
+      z-index: 14;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(24, 34, 30, 0.86);
+      border: 1.5px solid rgba(255, 226, 138, 0.65);
+      color: #fff6dc;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.32);
+    }
+    .drag-arc-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .drag-arc-path {
+      stroke: #ffe48a;
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      stroke-dasharray: 8 8;
+      fill: none;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+      animation: dashFlow 0.9s linear infinite;
+    }
+    @keyframes dashFlow { to { stroke-dashoffset: -32; } }
+
+    .hand-new-drag {
+      left: 164px; bottom: 48px;
+      animation: realDragPath 1.85s cubic-bezier(.32, .12, .25, 1) infinite;
+      transition: opacity 0.15s ease;
+    }
+    @keyframes realDragPath {
+      0%   { transform: translate(0px, 0px) scale(1); opacity: 0; }
+      14%  { transform: translate(0px, 0px) scale(0.92); opacity: 1; }
+      72%  { transform: translate(16px, -215px) scale(0.92); opacity: 1; }
+      88%  { transform: translate(16px, -215px) scale(1.04); opacity: 0; }
+      100% { transform: translate(0px, 0px) scale(1); opacity: 0; }
+    }
+    .is-hidden-cue { opacity: 0 !important; }
+
+    .ghost-drag {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.08) rotate(-3deg);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .ghost-entity {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      width: 68px;
+      height: 68px;
+      transform: translate(-50%, -72%);
+      background: url("assets/iso/creatures/deer.png") 0% 0% / 400% 400% no-repeat;
+      opacity: 0.82;
+      filter: drop-shadow(0 0 14px rgba(255, 232, 148, 0.85)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.42));
+      animation: ghostFloat 1.1s ease-in-out infinite;
+    }
+    @keyframes ghostFloat {
+      0%, 100% { transform: translate(-50%, -72%) scale(1); }
+      50% { transform: translate(-50%, -78%) scale(1.05); }
+    }
+    .demo-loop-ghost {
+      position: absolute;
+      left: 164px; bottom: 56px;
+      width: 58px; height: 58px;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      background: url("assets/iso/creatures/deer.png") 0% 0% / 400% 400% no-repeat;
+      filter: drop-shadow(0 0 12px rgba(255, 232, 148, 0.88));
+      animation: loopEntityGhost 1.85s cubic-bezier(.32, .12, .25, 1) infinite;
+      transition: opacity 0.15s ease;
+    }
+    @keyframes loopEntityGhost {
+      0%, 24% { transform: translate(-10px, -40px) scale(0.6); opacity: 0; }
+      38%     { transform: translate(-6px, -95px) scale(0.95); opacity: 0.82; }
+      72%     { transform: translate(8px, -215px) scale(1.06); opacity: 0.88; }
+      88%     { transform: translate(8px, -215px) scale(1.12); opacity: 0; }
+      100%    { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    }
+
+    /* 方案 3：后续软引导切换 */
+    .mode-switch {
+      position: absolute;
+      left: 12px; right: 12px; bottom: 138px;
+      z-index: 16;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px;
+      border-radius: 12px;
+      background: rgba(255, 252, 244, 0.92);
+      border: 1.5px solid #cbb68f;
+    }
+    .mode-switch button {
+      border: 0; border-radius: 8px; padding: 6px 4px;
+      font-size: 11px; font-weight: 800; cursor: pointer;
+      background: transparent; color: #5f5039;
+    }
+    .mode-switch button.is-on {
+      background: #2f5731; color: #fffcf4;
+    }
+    .soft-hand {
+      position: absolute;
+      width: 34px; height: 34px;
+      z-index: 20; pointer-events: none;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));
+      animation: oldTap 1.1s ease-in-out infinite;
+    }
+    .soft-bubble {
+      position: absolute;
+      left: 16px; right: 16px; top: 64px;
+      z-index: 15;
+      padding: 10px 12px; border-radius: 14px;
+      background: rgba(255, 252, 244, 0.96);
+      border: 1.5px solid #d5c4a3;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.28);
+      font-size: 11.5px; line-height: 1.45; color: #24352c;
+    }
+    .soft-bubble strong { display: block; font-size: 12px; color: #6e4e21; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <h1>新手教程「拖拽 + 后续引导」改造对比 Demo</h1>
+      <p>中间一屏可直接用鼠标/手指把「白鹿」拖到岛上发光落点试手感；右侧可切换「选项 1 软引导」与「选项 2 精简步数」</p>
+    </div>
+
+    <div class="grid">
+      <!-- 1. 旧版现状 -->
+      <div class="col">
+        <span class="col-badge">现状（别扭的原因）</span>
+        <div class="phone">
+          <div class="hud-top">
+            <span class="hud-pill">仓库 100%</span>
+            <span class="hud-pill">生存 100%</span>
+            <span class="hud-pill">幸福 80%</span>
+          </div>
+          <div class="island-iso">
+            <div class="island-earth"></div>
+            <div class="island-slab"></div>
+            <div class="island-altar">祈愿</div>
+          </div>
+          <div class="old-dim-hole"></div>
+          <div class="hand-dock">
+            <div class="mini-card">
+              <img src="assets/card-art-f/deer.webp" alt="白鹿">
+              <span>白鹿</span>
+            </div>
+          </div>
+          <svg class="hand-icon hand-old-tap" viewBox="0 0 32 32"><path d="M13 4a2.5 2.5 0 0 1 5 0v9h1.5a2 2 0 0 1 2 2v1h1.5a2 2 0 0 1 2 2v5.5a6.5 6.5 0 0 1-6.5 6.5h-4a6.5 6.5 0 0 1-5.8-3.6L6.2 21a2 2 0 0 1 3.4-2.1L13 22V4z" fill="#fffaf0" stroke="#2a3c38" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="col-note">黑幕把整座浮岛压暗看不清落点，且小手只在卡槽原地上下点按抖动，没有拖拽轨迹。</div>
+      </div>
+
+      <!-- 2. 核心改造 1：真实拖拽引导（可交互试拖） -->
+      <div class="col">
+        <span class="col-badge is-new">改造 1 · 真实拖拽轨迹 + 双端亮区（可试拖）</span>
+        <div class="phone" id="demoDragPhone">
+          <div class="hud-top">
+            <span class="hud-pill">仓库 100%</span>
+            <span class="hud-pill">生存 100%</span>
+            <span class="hud-pill">幸福 80%</span>
+          </div>
+          <div class="top-banner-hint" id="dragHintPill">按住「白鹿」拖到岛上亮起的空地</div>
+
+          <div class="island-iso">
+            <div class="island-earth"></div>
+            <div class="island-slab"></div>
+            <div class="island-altar">祈愿</div>
+            <div class="drop-ring" id="demoDropRing"></div>
+            <div class="placed-deer" id="demoPlacedDeer">白鹿已落岛 ✓</div>
+          </div>
+
+          <svg class="drag-arc-svg" id="demoArcSvg" viewBox="0 0 332 620">
+            <defs>
+              <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                <path d="M0,1 L7,4 L0,7 Z" fill="#ffe48a"/>
+              </marker>
+            </defs>
+            <path class="drag-arc-path" d="M 166 544 Q 140 420 180 302" marker-end="url(#arrowHead)"/>
+          </svg>
+
+          <div class="hand-dock">
+            <div class="mini-card" id="demoDraggableCard">
+              <img src="assets/card-art-f/deer.webp" alt="白鹿">
+              <span>白鹿</span>
+            </div>
+          </div>
+
+          <div class="demo-loop-ghost" id="demoLoopGhost"></div>
+          <svg class="hand-icon hand-new-drag" id="demoDragHand" viewBox="0 0 32 32"><path d="M13 4a2.5 2.5 0 0 1 5 0v9h1.5a2 2 0 0 1 2 2v1h1.5a2 2 0 0 1 2 2v5.5a6.5 6.5 0 0 1-6.5 6.5h-4a6.5 6.5 0 0 1-5.8-3.6L6.2 21a2 2 0 0 1 3.4-2.1L13 22V4z" fill="#fffaf0" stroke="#2a3c38" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="col-note">去掉黑幕压暗，用流动虚线箭头 + 真实向上拖拽手势连接手牌与岛上发光落点；按住卡牌时小手与箭头立刻退场。</div>
+      </div>
+
+      <!-- 3. 核心改造 2：后续节奏（选项 1 vs 选项 2） -->
+      <div class="col">
+        <span class="col-badge is-new">改造 2 · 后续引导节奏（点下方切换对比）</span>
+        <div class="phone">
+          <div class="hud-top">
+            <span class="hud-pill is-soft-glow" id="softWarehouse">仓库 100%</span>
+            <span class="hud-pill">生存 100%</span>
+            <span class="hud-pill">幸福 80%</span>
+          </div>
+          <div class="soft-bubble" id="softBubble">
+            <strong>选项 1 · 软引导不锁屏（点仓库）</strong>
+            <span>首张牌落岛后先停 1.2s 看清小鹿，再只给仓库加柔光提示，不拉黑整座浮岛。</span>
+          </div>
+
+          <div class="island-iso">
+            <div class="island-earth"></div>
+            <div class="island-slab"></div>
+            <div class="island-altar" id="softAltar">祈愿</div>
+            <div class="placed-deer is-show">白鹿</div>
+          </div>
+
+          <svg class="soft-hand" id="softHand" style="left:46px; top:42px;" viewBox="0 0 32 32"><path d="M13 4a2.5 2.5 0 0 1 5 0v9h1.5a2 2 0 0 1 2 2v1h1.5a2 2 0 0 1 2 2v5.5a6.5 6.5 0 0 1-6.5 6.5h-4a6.5 6.5 0 0 1-5.8-3.6L6.2 21a2 2 0 0 1 3.4-2.1L13 22V4z" fill="#fffaf0" stroke="#2a3c38" stroke-width="2" stroke-linejoin="round"/></svg>
+
+          <div class="mode-switch" id="optSwitch">
+            <button type="button" class="is-on" data-opt="1">选项 1 · 软聚光完整步</button>
+            <button type="button" data-opt="2">选项 2 · 精简直接祈愿</button>
+          </div>
+
+          <div class="hand-dock" style="opacity:0.72;">
+            <span style="font-size:12px; color:#5a5244; font-weight:700;">手牌区空闲（浮岛保持清晰可见）</span>
+          </div>
+        </div>
+        <div class="col-note">对比「不锁屏软提示完整步骤（选项 1）」与「跳过点仓库、直接引导去石坛拿扩地卡（选项 2）」。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 中间屏真实试拖交互（拖出卡槽进入浮岛区域自动切换为白鹿虚影）
+    const card = document.getElementById('demoDraggableCard');
+    const dragPhone = document.getElementById('demoDragPhone');
+    const arcSvg = document.getElementById('demoArcSvg');
+    const dragHand = document.getElementById('demoDragHand');
+    const loopGhost = document.getElementById('demoLoopGhost');
+    const dropRing = document.getElementById('demoDropRing');
+    const placedDeer = document.getElementById('demoPlacedDeer');
+    const hintPill = document.getElementById('dragHintPill');
+    let ghost = null;
+    let entityGhost = null;
+
+    card?.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      card.setPointerCapture(e.pointerId);
+      arcSvg.classList.add('is-hidden-cue');
+      dragHand.classList.add('is-hidden-cue');
+      loopGhost.classList.add('is-hidden-cue');
+      card.style.opacity = '0.35';
+      ghost = card.cloneNode(true);
+      ghost.classList.add('ghost-drag');
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+      document.body.appendChild(ghost);
+
+      entityGhost = document.createElement('div');
+      entityGhost.className = 'ghost-entity';
+      entityGhost.style.display = 'none';
+      document.body.appendChild(entityGhost);
+    });
+    card?.addEventListener('pointermove', (e) => {
+      if (!ghost || !entityGhost) return;
+      const phoneRect = dragPhone.getBoundingClientRect();
+      const onIsland = e.clientY < phoneRect.bottom - 140;
+      ghost.style.display = onIsland ? 'none' : 'flex';
+      entityGhost.style.display = onIsland ? 'block' : 'none';
+      ghost.style.left = `${e.clientX}px`;
+      ghost.style.top = `${e.clientY}px`;
+      entityGhost.style.left = `${e.clientX}px`;
+      entityGhost.style.top = `${e.clientY}px`;
+      const r = dropRing.getBoundingClientRect();
+      const hit = e.clientX >= r.left - 24 && e.clientX <= r.right + 24 && e.clientY >= r.top - 24 && e.clientY <= r.bottom + 24;
+      dropRing.classList.toggle('is-hover', hit);
+      if (hit) {
+        entityGhost.style.left = `${r.left + r.width / 2}px`;
+        entityGhost.style.top = `${r.top + r.height / 2}px`;
+      }
+    });
+    const endDrag = (e) => {
+      if (!ghost) return;
+      const r = dropRing.getBoundingClientRect();
+      const hit = e.clientX >= r.left - 24 && e.clientX <= r.right + 24 && e.clientY >= r.top - 24 && e.clientY <= r.bottom + 24;
+      ghost.remove();
+      entityGhost?.remove();
+      ghost = null;
+      entityGhost = null;
+      card.style.opacity = '1';
+      dropRing.classList.remove('is-hover');
+      if (hit) {
+        dropRing.classList.add('is-placed');
+        placedDeer.classList.add('is-show');
+        hintPill.textContent = '落位成功！停留 1.2s 看清小鹿再进下一步';
+        setTimeout(() => {
+          dropRing.classList.remove('is-placed');
+          placedDeer.classList.remove('is-show');
+          arcSvg.classList.remove('is-hidden-cue');
+          dragHand.classList.remove('is-hidden-cue');
+          loopGhost.classList.remove('is-hidden-cue');
+          hintPill.textContent = '按住「白鹿」拖到岛上亮起的空地';
+        }, 1800);
+      } else {
+        arcSvg.classList.remove('is-hidden-cue');
+        dragHand.classList.remove('is-hidden-cue');
+        loopGhost.classList.remove('is-hidden-cue');
+      }
+    };
+    card?.addEventListener('pointerup', endDrag);
+    card?.addEventListener('pointercancel', endDrag);
+
+    // 右侧屏选项 1 / 选项 2 切换
+    const optSwitch = document.getElementById('optSwitch');
+    const softWh = document.getElementById('softWarehouse');
+    const softAltar = document.getElementById('softAltar');
+    const softHand = document.getElementById('softHand');
+    const softBubble = document.getElementById('softBubble');
+    optSwitch?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-opt]');
+      if (!btn) return;
+      optSwitch.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn));
+      if (btn.dataset.opt === '2') {
+        softWh.classList.remove('is-soft-glow');
+        softAltar.classList.add('is-soft-glow');
+        softHand.style.left = '162px';
+        softHand.style.top = '232px';
+        softBubble.innerHTML = '<strong>选项 2 · 精简步数（直接去石坛）</strong><span>跳过点仓库的强制步骤，白鹿落岛 1.2s 后直接柔光提示去石坛拿扩地卡。</span>';
+      } else {
+        softWh.classList.add('is-soft-glow');
+        softAltar.classList.remove('is-soft-glow');
+        softHand.style.left = '46px';
+        softHand.style.top = '42px';
+        softBubble.innerHTML = '<strong>选项 1 · 软引导不锁屏（点仓库）</strong><span>首张牌落岛后先停 1.2s 看清小鹿，再只给仓库加柔光提示，不拉黑整座浮岛。</span>';
+      }
+    });
+  </script>
+</body>
+</html>

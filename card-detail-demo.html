@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>卡牌详情页 3 套竖屏方案对比 Demo · 小小旷野</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #f7f1e3 0%, #e9dec8 62%, #d8cbb2 100%);
+      color: #1f2e28;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      padding: 20px 14px 40px;
+    }
+    .wrap { max-width: 1260px; margin: 0 auto; }
+    .hdr { text-align: center; margin-bottom: 22px; }
+    .hdr h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #203731; }
+    .hdr p { margin: 0; font-size: 13px; color: #5b6357; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(310px, 340px));
+      gap: 22px;
+      justify-content: center;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .grid { grid-template-columns: repeat(1, minmax(300px, 360px)); }
+    }
+
+    .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .col-badge {
+      font-size: 12.5px; font-weight: 800; color: #203731;
+      background: rgba(255, 252, 244, 0.94);
+      border: 1.5px solid #cbb68f;
+      padding: 5px 14px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(32, 28, 20, 0.1);
+    }
+    .col-note {
+      font-size: 11.5px; line-height: 1.48; color: #4e564c; text-align: center; max-width: 320px;
+    }
+
+    /* 模拟竖屏手机游戏画面容器 (9:18) */
+    .phone {
+      position: relative;
+      width: 332px;
+      height: 620px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 3px solid #2b3833;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(62, 86, 74, 0.55), rgba(17, 25, 22, 0.94)),
+        linear-gradient(180deg, #253630 0%, #17221e 100%);
+      box-shadow: 0 20px 44px rgba(18, 24, 21, 0.34);
+    }
+    /* 假装背景里虚化的浮岛 */
+    .phone::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 140px 90px at 50% 42%, rgba(164, 186, 128, 0.24), transparent 70%),
+        radial-gradient(ellipse 180px 110px at 50% 46%, rgba(124, 102, 72, 0.22), transparent 72%);
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    .close-fab {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 20;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 244, 216, 0.45);
+      background: rgba(24, 34, 30, 0.65);
+      color: #fff6e4;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    /* 共用白玉 1:1.65 卡牌壳（带 SVG 顶冠） */
+    .jade-card {
+      position: relative;
+      aspect-ratio: 1 / 1.65;
+      border-radius: 14px;
+      padding: 6px;
+      background: linear-gradient(155deg, #fcfffd 0%, #e8f1eb 55%, #d5e3da 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255,255,255,0.98),
+        0 4px 0 #cad9cf,
+        0 6px 0 #adbfb3,
+        0 20px 38px rgba(10, 16, 14, 0.48);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+    .jade-recess {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      overflow: hidden;
+      background: #e8decb;
+      box-shadow: inset 0 3px 9px rgba(32, 28, 20, 0.36), inset 0 0 0 1px rgba(154, 134, 98, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .jade-recess img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 14%;
+    }
+    .jade-washi {
+      position: relative;
+      z-index: 2;
+      padding: 28px 10px 10px;
+      background: linear-gradient(180deg, rgba(252,248,239,0) 0%, rgba(252,248,239,0.84) 36%, rgba(246,239,222,0.98) 100%);
+      text-align: center;
+    }
+    .jade-washi .n {
+      font-family: "Songti SC", "STSong", serif;
+      font-size: 16px; font-weight: 900; color: #1f2e28; letter-spacing: 0.1em;
+    }
+    .jade-washi .k { font-size: 10px; font-weight: 700; color: #6e5a38; margin-left: 3px; }
+    .jade-washi .d { font-size: 10px; font-weight: 600; color: #36423c; margin-top: 2px; }
+    .jade-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .cta-green {
+      width: 100%;
+      border: 1.5px solid #2b4a26;
+      border-radius: 14px;
+      padding: 11px 14px;
+      background: linear-gradient(180deg, #74a64c 0%, #4b7832 100%);
+      color: #fffef6;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 3px 0 #2e4e20, 0 8px 16px rgba(14,22,12,0.34);
+      cursor: pointer;
+    }
+
+    /* ============ 方案 A：无弹窗壳·大浮卡 + 底部宣纸半抽屉 ============ */
+    .scheme-a-stage {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 28px;
+    }
+    .scheme-a-card {
+      width: 176px;
+      cursor: grab;
+    }
+    .scheme-a-glare {
+      position: absolute; inset: 0; border-radius: 14px; pointer-events: none; z-index: 4;
+      background: linear-gradient(120deg, transparent 28%, rgba(255,255,255,0.34) 48%, transparent 66%);
+      mix-blend-mode: screen;
+    }
+    .scheme-a-sheet {
+      width: 100%;
+      padding: 14px 16px 16px;
+      border-radius: 22px 22px 0 0;
+      border-top: 2px solid #e2cfa9;
+      background: linear-gradient(180deg, rgba(255,252,244,0.97) 0%, #f3ead6 100%);
+      box-shadow: 0 -12px 30px rgba(12, 18, 16, 0.42);
+      display: grid;
+      gap: 10px;
+    }
+    .sheet-grab {
+      width: 36px; height: 4px; border-radius: 99px; background: #ccb992; margin: -4px auto 2px;
+    }
+    .sheet-title-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sheet-title-row h3 {
+      margin: 0; font-family: "Songti SC", serif; font-size: 18px; font-weight: 900; color: #1f2e28;
+    }
+    .sheet-cost {
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      background: #e9efe3; border: 1px solid #9ab688; color: #2f5728;
+    }
+    .sheet-pills {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    }
+    .sheet-pill {
+      padding: 6px 6px; border-radius: 10px; background: rgba(255,255,255,0.75); border: 1px solid #dfd0b1;
+      text-align: center;
+    }
+    .sheet-pill span { display: block; font-size: 10px; color: #7a6747; font-weight: 700; }
+    .sheet-pill strong { display: block; font-size: 11.5px; color: #1f2e28; margin-top: 2px; }
+    .sheet-lore {
+      margin: 0; font-size: 11.5px; line-height: 1.45; color: #475249;
+    }
+
+    /* ============ 方案 B：东方白玉卷轴典籍面板 ============ */
+    .scheme-b-wrap {
+      position: relative; z-index: 2; height: 100%; padding: 22px 14px 16px; display: grid; place-items: center;
+    }
+    .scroll-panel {
+      width: 100%;
+      border-radius: 18px;
+      border: 2px solid #c9a55a;
+      background: linear-gradient(180deg, #fffdf7 0%, #f4ebd8 100%);
+      box-shadow: 0 5px 0 #b89861, 0 22px 40px rgba(10, 16, 14, 0.55);
+      overflow: hidden;
+      display: grid;
+    }
+    .scroll-banner {
+      position: relative;
+      height: 196px;
+      overflow: hidden;
+      border-bottom: 2px solid #d4b982;
+    }
+    .scroll-banner img {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 22%;
+    }
+    .scroll-banner-mask {
+      position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(20,30,26,0.12) 0%, rgba(20,30,26,0) 45%, rgba(249,242,226,0.96) 100%);
+    }
+    .scroll-stamp {
+      position: absolute; top: 12px; left: 12px;
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(142, 42, 34, 0.9); border: 1px solid #f7d9aa; color: #fff6e6;
+      font-family: "Songti SC", serif; font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+    }
+    .scroll-banner-foot {
+      position: absolute; left: 14px; right: 14px; bottom: 10px;
+      display: flex; align-items: flex-end; justify-content: space-between;
+    }
+    .scroll-banner-foot h3 {
+      margin: 0; font-family: "Songti SC", serif; font-size: 22px; font-weight: 900; color: #1f2e28;
+    }
+    .scroll-tags { display: flex; gap: 4px; }
+    .scroll-tags span {
+      padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 700;
+      background: rgba(56, 86, 70, 0.14); color: #264034; border: 1px solid rgba(56, 86, 70, 0.25);
+    }
+    .scroll-body { padding: 12px 14px 14px; display: grid; gap: 10px; }
+    .scroll-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 3px;
+      border-radius: 10px; background: #e8dcc2;
+    }
+    .scroll-tabs button {
+      border: 0; border-radius: 8px; padding: 6px; font-size: 12px; font-weight: 800; cursor: pointer;
+      background: transparent; color: #6c593b;
+    }
+    .scroll-tabs button.is-on {
+      background: #fffdf8; color: #1f2e28; box-shadow: 0 1px 4px rgba(32,24,14,0.16);
+    }
+    .scroll-rows { display: grid; gap: 6px; }
+    .scroll-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,0.75); border: 1px solid #dfd1b5;
+      font-size: 12px;
+    }
+    .scroll-row span { color: #756244; font-weight: 700; }
+    .scroll-row strong { color: #1f2e28; font-weight: 800; }
+    .scroll-desc {
+      margin: 0; font-size: 11.5px; line-height: 1.48; color: #475249;
+      padding: 7px 10px; border-radius: 10px; background: rgba(226, 214, 188, 0.45);
+    }
+
+    /* ============ 方案 C：3D 居中大卡 + 点击翻面看背面铭文 ============ */
+    .scheme-c-stage {
+      position: relative; z-index: 2; height: 100%; padding: 34px 20px 18px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    }
+    .flip-hint {
+      padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      background: rgba(255, 250, 238, 0.16); border: 1px solid rgba(255, 236, 190, 0.35); color: #fff4da;
+    }
+    .flip-box {
+      width: 222px; height: 366px; perspective: 1000px; cursor: pointer;
+    }
+    .flip-inner {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(.22, 1.18, .36, 1);
+    }
+    .flip-box.is-back .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .back-slab {
+      width: 100%; height: 100%; border-radius: 14px; padding: 14px 12px;
+      background: linear-gradient(155deg, #fffdf7 0%, #f1e8d6 55%, #dfd0b4 100%);
+      border: 2px solid #c9a55a;
+      box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.96), 0 4px 0 #cad9cf, 0 20px 38px rgba(10,16,14,0.48);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .back-head { text-align: center; border-bottom: 1px solid #d5c39c; padding-bottom: 8px; }
+    .back-head h4 { margin: 0; font-family: "Songti SC", serif; font-size: 18px; font-weight: 900; color: #1f2e28; }
+    .back-head p { margin: 2px 0 0; font-size: 11px; font-weight: 700; color: #78623d; }
+    .back-list { display: grid; gap: 7px; }
+    .back-item {
+      display: flex; justify-content: space-between; font-size: 11.5px;
+      padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.72); border: 1px solid #dfd1b5;
+    }
+    .back-item span { color: #756244; font-weight: 700; }
+    .back-item strong { color: #1f2e28; font-weight: 800; }
+    .back-lore {
+      font-size: 11px; line-height: 1.48; color: #3c4740; background: rgba(226,214,188,0.48);
+      padding: 8px; border-radius: 8px; margin: 0;
+    }
+    .scheme-c-actions { width: 100%; display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+    .btn-flip {
+      border: 1.5px solid #d8c296; border-radius: 14px; padding: 11px 10px;
+      background: rgba(255, 250, 238, 0.14); color: #fff6e2; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <h1>「卡牌详情」3 套竖屏方案对比 Demo（可点击/悬停交互）</h1>
+      <p>基于竖屏手游调研（Pokémon TCG Pocket / Marvel Snap / 剑与远征：启程 / 寻道大千），点击可体验翻面与页签切换</p>
+    </div>
+
+    <div class="grid">
+      <!-- 方案 A -->
+      <div class="col">
+        <span class="col-badge">方案 A · 无弹窗壳「3D 浮卡 + 宣纸半抽屉」</span>
+        <div class="phone">
+          <button class="close-fab" type="button">×</button>
+          <div class="scheme-a-stage">
+            <div class="jade-card scheme-a-card" id="tiltCardA">
+              <div class="jade-recess">
+                <img src="assets/card-art-f/deer.webp" alt="白鹿">
+                <div class="jade-washi">
+                  <div><span class="n">白鹿</span><span class="k">· 生灵</span></div>
+                  <div class="d">白鹿会在住处附近散步。</div>
+                </div>
+                <div class="scheme-a-glare"></div>
+              </div>
+              <svg class="jade-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gA" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff4cc"/><stop offset="40%" stop-color="#c9a55a"/><stop offset="100%" stop-color="#8b7341"/>
+                  </linearGradient>
+                </defs>
+                <g stroke="url(#gA)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M82 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H170" stroke-width="1.8"/>
+                  <path d="M126 -11 L131 0 L126 6 L121 0 Z" fill="#df9b38" stroke="#fff3c8" stroke-width="1"/>
+                  <path d="M121 2 C110 -8, 96 -10, 86 -3 C94 -1, 102 2, 114 4" stroke-width="1.4"/>
+                  <path d="M131 2 C142 -8, 156 -10, 166 -3 C158 -1, 150 2, 138 4" stroke-width="1.4"/>
+                </g>
+              </svg>
+            </div>
+
+            <div class="scheme-a-sheet">
+              <div class="sheet-grab"></div>
+              <div class="sheet-title-row">
+                <h3>白鹿 · 生灵</h3>
+                <span class="sheet-cost">免费落地</span>
+              </div>
+              <div class="sheet-pills">
+                <div class="sheet-pill"><span>偏好栖息</span><strong>草甸 · 林地</strong></div>
+                <div class="sheet-pill"><span>收鹿绒</span><strong>4天 · 羊毛×1</strong></div>
+                <div class="sheet-pill"><span>自然寿元</span><strong>约 18 天</strong></div>
+              </div>
+              <p class="sheet-lore">跟着精灵上岛的白鹿。换季时掉绒，食浆果与蘑菇。</p>
+              <button class="cta-green" type="button">放置到岛上（1 格空地）</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-note">彻底去掉方框弹窗，白玉大卡悬浮居中（带 3D 倾角反光），下方宣纸抽屉放核心属性与拇指按钮。</div>
+      </div>
+
+      <!-- 方案 B -->
+      <div class="col">
+        <span class="col-badge">方案 B · 东方白玉卷轴典籍面板</span>
+        <div class="phone">
+          <button class="close-fab" type="button">×</button>
+          <div class="scheme-b-wrap">
+            <div class="scroll-panel">
+              <div class="scroll-banner">
+                <img src="assets/card-art-f/deer.webp" alt="白鹿">
+                <div class="scroll-banner-mask"></div>
+                <span class="scroll-stamp">生灵 · 免费首张</span>
+                <div class="scroll-banner-foot">
+                  <h3>白鹿</h3>
+                  <div class="scroll-tags"><span>草甸</span><span>林地</span><span>草食产材</span></div>
+                </div>
+              </div>
+              <div class="scroll-body">
+                <div class="scroll-tabs" id="scrollTabs">
+                  <button type="button" class="is-on" data-tab="base">基础属性</button>
+                  <button type="button" data-tab="eco">生态与产出</button>
+                </div>
+                <div class="scroll-rows" id="scrollRows">
+                  <div class="scroll-row"><span>放置消耗</span><strong>免费落地</strong></div>
+                  <div class="scroll-row"><span>落点需求</span><strong>1 格空地（草甸/林地）</strong></div>
+                  <div class="scroll-row"><span>周期产出</span><strong>每 4 天 · 收鹿绒（羊毛×1）</strong></div>
+                </div>
+                <p class="scroll-desc" id="scrollDesc">跟着精灵上岛的白鹿。白鹿会在住处附近散步，换季掉绒，屠宰可得野味×3与生皮×1。</p>
+                <button class="cta-green" type="button">放置到岛上</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-note">保留东方典籍卷轴质感，顶部通栏立绘舞台 + 朱砂类属印章，中段可切「基础 / 生态」页签。</div>
+      </div>
+
+      <!-- 方案 C -->
+      <div class="col">
+        <span class="col-badge">方案 C · 3D 大卡居中（点击翻面看背面铭文）</span>
+        <div class="phone">
+          <button class="close-fab" type="button">×</button>
+          <div class="scheme-c-stage">
+            <span class="flip-hint">点击卡面或下方按钮翻转查看详情 ↻</span>
+            <div class="flip-box" id="flipCardC">
+              <div class="flip-inner">
+                <div class="flip-face">
+                  <div class="jade-card" style="width:100%;height:100%;">
+                    <div class="jade-recess">
+                      <img src="assets/card-art-f/deer.webp" alt="白鹿">
+                      <div class="jade-washi">
+                        <div><span class="n">白鹿</span><span class="k">· 生灵</span></div>
+                        <div class="d">白鹿会在住处附近散步。</div>
+                      </div>
+                    </div>
+                    <svg class="jade-svg" viewBox="0 0 252 416" fill="none">
+                      <g stroke="url(#gA)" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M82 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H170" stroke-width="1.8"/>
+                        <path d="M126 -11 L131 0 L126 6 L121 0 Z" fill="#df9b38" stroke="#fff3c8" stroke-width="1"/>
+                        <path d="M121 2 C110 -8, 96 -10, 86 -3 C94 -1, 102 2, 114 4" stroke-width="1.4"/>
+                        <path d="M131 2 C142 -8, 156 -10, 166 -3 C158 -1, 150 2, 138 4" stroke-width="1.4"/>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+                <div class="flip-face flip-back">
+                  <div class="back-slab">
+                    <div class="back-head">
+                      <h4>白鹿 · 生态铭文</h4>
+                      <p>生灵 · 草食产材 · 免费首张</p>
+                    </div>
+                    <div class="back-list">
+                      <div class="back-item"><span>放置消耗</span><strong>免费落地</strong></div>
+                      <div class="back-item"><span>落点需求</span><strong>1 格空地</strong></div>
+                      <div class="back-item"><span>偏好栖息</span><strong>草甸 · 林地</strong></div>
+                      <div class="back-item"><span>周期产出</span><strong>每 4 天 · 羊毛×1</strong></div>
+                      <div class="back-item"><span>主要食性</span><strong>浆果 / 蘑菇</strong></div>
+                      <div class="back-item"><span>自然寿元</span><strong>约 18 天</strong></div>
+                    </div>
+                    <p class="back-lore">跟着精灵上岛的白鹿。换季时掉绒，杀了能得野味×3，也留一张生皮。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="scheme-c-actions">
+              <button class="btn-flip" id="btnFlipC" type="button">翻面看属性</button>
+              <button class="cta-green" type="button">放置到岛上</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-note">零弹窗干扰，正面欣赏大白玉卡，点击翻转 180° 背面直接变成精排属性铭文卡。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const cardA = document.getElementById('tiltCardA');
+    cardA?.addEventListener('pointermove', (e) => {
+      const r = cardA.getBoundingClientRect();
+      const rx = ((0.5 - (e.clientY - r.top) / r.height) * 16).toFixed(2);
+      const ry = (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(2);
+      cardA.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+    cardA?.addEventListener('pointerleave', () => { cardA.style.transform = ''; });
+
+    const flipC = document.getElementById('flipCardC');
+    const btnFlipC = document.getElementById('btnFlipC');
+    const toggleFlip = () => {
+      flipC.classList.toggle('is-back');
+      btnFlipC.textContent = flipC.classList.contains('is-back') ? '翻回正面' : '翻面看属性';
+    };
+    flipC?.addEventListener('click', toggleFlip);
+    btnFlipC?.addEventListener('click', toggleFlip);
+
+    const tabs = document.getElementById('scrollTabs');
+    const rows = document.getElementById('scrollRows');
+    const desc = document.getElementById('scrollDesc');
+    tabs?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      tabs.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn));
+      if (btn.dataset.tab === 'eco') {
+        rows.innerHTML = `
+          <div class="scroll-row"><span>主要食性</span><strong>浆果 / 蘑菇（最爱蘑菇）</strong></div>
+          <div class="scroll-row"><span>自然寿元</span><strong>约 18 天（第 2 天成年）</strong></div>
+          <div class="scroll-row"><span>屠宰收获</span><strong>野味×3 · 生皮×1</strong></div>`;
+        desc.textContent = '生态定位：草食产材生灵，适合与青果树或蘑菇林相邻放置。';
+      } else {
+        rows.innerHTML = `
+          <div class="scroll-row"><span>放置消耗</span><strong>免费落地</strong></div>
+          <div class="scroll-row"><span>落点需求</span><strong>1 格空地（草甸/林地）</strong></div>
+          <div class="scroll-row"><span>周期产出</span><strong>每 4 天 · 收鹿绒（羊毛×1）</strong></div>`;
+        desc.textContent = '跟着精灵上岛的白鹿。白鹿会在住处附近散步，换季掉绒，屠宰可得野味×3与生皮×1。';
+      }
+    });
+  </script>
+</body>
+</html>

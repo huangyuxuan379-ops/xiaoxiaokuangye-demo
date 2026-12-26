@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <title>青朔，携着种子的树灵</title>
+  <defs>
+    <linearGradient id="canopy" x1="0" y1="0" x2="0.85" y2="1">
+      <stop stop-color="#4b6744"/>
+      <stop offset=".64" stop-color="#294f3c"/>
+      <stop offset="1" stop-color="#253b33"/>
+    </linearGradient>
+    <linearGradient id="cloak" x1="0" y1="0" x2=".9" y2="1">
+      <stop stop-color="#87907a"/>
+      <stop offset=".55" stop-color="#5d6c56"/>
+      <stop offset="1" stop-color="#3b5648"/>
+    </linearGradient>
+    <linearGradient id="bark" x1="0" y1=".2" x2="1" y2=".75">
+      <stop stop-color="#a1875c"/>
+      <stop offset=".58" stop-color="#82674c"/>
+      <stop offset="1" stop-color="#57473a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Moss and boots of knotted rootwood. -->
+  <path d="m30 147 18-6 21 2 28-3 24 4 10 5-22 5-37 1-33-3Z" fill="#495948" opacity=".24"/>
+  <path d="m33 148 13-8 21 1 17-4 30 3 15 7-17 4-36 1-24-1Z" fill="#69734b"/>
+  <path d="m39 147 18-4 18 3 24-3 16 3-10 3-33 1Z" fill="#98a16a"/>
+  <path d="m61 116 15-5 12 6 11-4 10 8-1 15 6 6-9 3-15-1-3-16-4 13-10 6-19-1 3-6 6-4Z" fill="#514538"/>
+  <path d="m63 121 17-2-2 16-5 6-10-1 3-5Zm27-2 12 3 1 14 6 5-12 1-4-6Z" fill="#7d684a"/>
+  <path d="m54 145 12-3m35 1 12 1m-43-18 3 8m24-10 1 9" fill="none" stroke="#ab9260" stroke-linecap="round" stroke-width="1.5"/>
+
+  <!-- A weathered traveling mantle and a scarf caught under its clasp. -->
+  <path d="m60 62 19-7 26 7 11 12 1 25 12 28-13 4-10-5-11 4-13-5-15 4-15-5 7-20-6-24Z" fill="url(#cloak)"/>
+  <path d="m98 67 15 6 1 29 12 24-10 3-9-5-6-26Z" fill="#3e5346"/>
+  <path d="m57 81 13-9-2 30-13 21 9 4 14-21 1-33-8-10-11 5Z" fill="#a59b77"/>
+  <path d="m74 86 6-8 5 16-5 26 12 4 10-8-3-24 6-14-12-9Z" fill="#647557"/>
+  <path d="m57 120 13-3 5 3 13-4 14 6 9-3 8 5" fill="none" stroke="#b4a785" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="4 2"/>
+  <path d="m63 74 11-13 16 1 13 5-6 13-12-5-11 7Z" fill="#9e916d"/>
+  <path d="m63 74 13-6 9 7-11 7Z" fill="#baab82"/>
+  <path d="m92 71 6-2 4 3-2 6-6 2-4-4Z" fill="#b89d61"/>
+  <path d="m94 74 3-2 3 1-1 4-4 1Z" fill="#5d5946"/>
+
+  <!-- Crooked limbs and a seed satchel lashed to the belt. -->
+  <path d="m60 74 9 7-9 12-10 4-6-2-1-6 11-5Z" fill="#6e6046"/>
+  <path d="m57 82 7 1-7 9-11 4-2-4 11-5Z" fill="#a0885d"/>
+  <path d="m106 79 10-4 8 10-4 12-6 4-5-5 4-7Z" fill="#77664d"/>
+  <path d="m112 81 8 2 1 5-5 8-3-3 2-7Z" fill="#ab8f63"/>
+  <path d="m67 98 18-4 20 2 2 5-18 1-20 3Z" fill="#554839"/>
+  <path d="m80 98 11-1 2 3-9 3-4-1Z" fill="#ab915d"/>
+  <path d="m98 101 12-3 6 8-2 9-9 5-10-4-2-9Z" fill="#806244"/>
+  <path d="m94 106 7-4 9-1 5 5-6 6-11 1Z" fill="#b0905d"/>
+  <path d="m105 108 4-1 1 3-3 3-3-2Z" fill="#5c5542"/>
+  <path d="m73 102 3 6m2-7 6 6m-1-8 5 5" fill="none" stroke="#beac7e" stroke-width="1.3"/>
+  <path d="m72 109 3-4 4 5-2 5-5-2Zm10 1 3-4 4 4-2 6-4-2Zm5-5 3-4 4 3-1 5-4-1Z" fill="#c5a96a"/>
+  <path d="m75 109 1 3m9-2 1 3m4-9 1 2" fill="none" stroke="#695c45" stroke-linecap="round" stroke-width="1.1"/>
+
+  <!-- Gnarled branch staff, carrying a ripe seed at its fork. -->
+  <path d="m38 144 5-31-2-21 6-25-4-12-7-6 1-9 6 9 5 3 2-16 6-8 2 6-5 13 1 20-6 25 1 18-6 35Z" fill="#645643"/>
+  <path d="m41 135 4-23-1-17 6-30-2-12m2-5 4-11m-9 17-6-7" fill="none" stroke="#a89162" stroke-width="2" stroke-linecap="round"/>
+  <path d="m45 43-6-9 4-5 5 6 4-4 2 6-4 8Z" fill="#849363"/>
+  <path d="m46 36-3-6 3-5 5 3 1 6-3 5Z" fill="#c9aa6b"/>
+  <path d="m46 91 6-3 3 4-4 6-5 1-3-4Z" fill="#9a8058"/>
+
+  <!-- Carved face, branch crown and weathering in the bark. -->
+  <path d="m74 35 12-8 17 4 8 14-5 16-10 10-13-2-9-9-6-10Z" fill="url(#bark)"/>
+  <path d="m83 35 7 4-4 11 3 8-6 7-7-7-4-9 3-9Z" fill="#b19460"/>
+  <path d="m93 39 9-4 5 8-2 12-7 10-6 2 3-10-4-6Z" fill="#665342"/>
+  <path d="m80 49 8-2 2 4-6 2-4-2Zm17-1 5-3 3 2-3 4-5 1Z" fill="#443e36"/>
+  <path d="m83 49 4-1 1 1-4 2Zm16-1 3-2 1 1-3 2Z" fill="#e0b969"/>
+  <path d="m91 45-2 10 3 4-4 3m8-5 4-3m-22-2 4 5-1 4m8 5 7-4" fill="none" stroke="#6b553d" stroke-width="1.25" stroke-linecap="round"/>
+  <path d="m76 39-7 1-5-6-5-10 4-8 10-4 5-8 12-1 8 6 11-3 9 7 3 7 10 5-1 11-11 8-11-1-5-8-8-1-7 5-7-4Z" fill="url(#canopy)"/>
+  <path d="m63 16 9-3 8-8 8 1-4 8-12 8-8 8-5-6Zm35-7 10-2 10 7-2 9-10-5-8 2-8-4Z" fill="#6d7f50"/>
+  <path d="m67 27 12-9 11-3 10 5-8 6-9 1-6 9-8 2-5-4Z" fill="#456648"/>
+  <path d="m101 23 9-4 9 3 10 3 1 10-10 7-10-1-4-7-9-2Z" fill="#294a3b"/>
+  <path d="m80 24 10-3 8 4-4 8-7 4-8-3-7 4Z" fill="#375941"/>
+  <path d="m110 13 8 3 2 5-8-3m-41-2 6-1-5 4m17 2 5 4-6 1m26 0 9 3-6 2" fill="none" stroke="#9aa075" stroke-linecap="round" stroke-width="1.5" opacity=".85"/>
+  <path d="m112 41 5-5 5 1-2 6-6 5Zm-44-9 6 2 3 5-3 4-7-6Z" fill="#466448"/>
+  <path d="m101 39 7-2 1 5-5 6-4-2Z" fill="#6e8055"/>
+  <path d="m58 26-7-4-2-6 5 3 4-1 4 5Zm64-8 5-6 6 2-3 5-7 2Z" fill="#758558"/>
+  <path d="m55 21 4 3m67-7 3-2" fill="none" stroke="#c0b580" stroke-width="1.25" stroke-linecap="round"/>
+
+  <path d="m44 150-4-5 6 2 4-3-1 4m73-3-3 3 6-2" fill="none" stroke="#657754" stroke-width="1.5" stroke-linecap="round"/>
+</svg>

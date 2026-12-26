@@ -1,0 +1,78 @@
+#frontier-moment {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 7px;
+  inset-inline: max(94px, calc(env(safe-area-inset-left, 0px) + 82px))
+    max(69px, calc(env(safe-area-inset-right, 0px) + 59px));
+  pointer-events: none;
+}
+
+.frontier-moment-panel {
+  --moment-edge: #a7bfa3;
+  --moment-fill: #24483d;
+  --moment-title: #f7fbef;
+  --moment-detail: #dce9d8;
+  inline-size: fit-content;
+  max-inline-size: min(248px, 100%);
+  min-block-size: 34px;
+  margin-inline: auto;
+  padding: 5px 10px 6px;
+  border: 1px solid var(--moment-edge);
+  border-block-start-width: 2px;
+  border-radius: 7px 7px 10px 10px;
+  background: var(--moment-fill);
+  box-shadow: 0 4px 11px #152d3b50;
+  text-align: center;
+  overflow-wrap: anywhere;
+  animation: frontier-moment-enter 180ms ease-out both;
+}
+
+#frontier-moment[data-tone="success"] .frontier-moment-panel {
+  --moment-edge: #edca7b;
+  --moment-title: #ffe3a2;
+  --moment-fill: #294d3d;
+}
+
+#frontier-moment[data-tone="warn"] .frontier-moment-panel {
+  --moment-edge: #e4ad73;
+  --moment-fill: #5b3c29;
+  --moment-title: #ffdfa6;
+  --moment-detail: #f5e7d6;
+}
+
+.frontier-moment-title {
+  color: var(--moment-title);
+  font-size: 15px;
+  font-weight: 780;
+  line-height: 1.2;
+}
+
+.frontier-moment-detail {
+  margin-block-start: 2px;
+  color: var(--moment-detail);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.27;
+}
+
+.frontier-moment-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.frontier-app:is(.frontier-dragging, [data-frontier-stage="intro"]) .frontier-moment-panel {
+  visibility: hidden;
+}
+
+@keyframes frontier-moment-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frontier-moment-panel { animation: none; }
+}

@@ -1,0 +1,89 @@
+/* Persistent facility upgrades and temporary merge guidance use the same copper accent. */
+.game-app .facility-rank {
+  position: absolute;
+  z-index: 1;
+  inset: 1px 0 auto auto;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding-inline: 3px;
+  border: 1px solid #c9a57d;
+  border-radius: 4px;
+  background: #364d42;
+  color: #f8e5cb;
+  font: 750 10px/1 var(--sans);
+  pointer-events: none;
+}
+.game-app[data-cinema] .facility-rank { display: none; }
+
+.game-app .facility-detail { position: absolute; inset: 0; pointer-events: none; }
+.game-app .scene[data-renderer="webgl"] .facility-detail { display: none; }
+
+/* DOM ornaments follow the same viewbox as the base sprite. */
+.game-app .island-node[data-unit-id="pond"][data-merge-level="2"] .facility-detail::before {
+  content: "";
+  position: absolute;
+  inset: 58% 1% 2%;
+  border: 2px solid #555f53;
+  border-top-color: transparent;
+  border-radius: 18% 18% 48% 48% / 28% 28% 74% 74%;
+  background: repeating-linear-gradient(100deg, #a09f8a 0 11%, #686c5f 11% 14%, #8e907d 14% 25%);
+  clip-path: polygon(0 10%, 12% 28%, 25% 47%, 50% 60%, 75% 47%, 88% 28%, 100% 10%, 98% 65%, 89% 82%, 74% 95%, 50% 100%, 26% 95%, 11% 82%, 2% 65%);
+}
+.game-app .island-node[data-unit-id="marsh"][data-merge-level="2"] .facility-detail::before {
+  content: "";
+  position: absolute;
+  inset: 38% 22% 5% auto;
+  width: 15%;
+  border: 1px solid #594f3a;
+  border-radius: 2px;
+  background: repeating-linear-gradient(0deg, #60513d 0 9%, #a78960 9% 23%, #c0a477 23% 28%);
+  transform: rotate(-33deg);
+}
+.game-app .island-node[data-unit-id="marsh"][data-merge-level="2"] .facility-detail::after {
+  content: "";
+  position: absolute;
+  inset: 33% auto auto 12%;
+  width: 13%;
+  height: 32%;
+  border: solid #607451;
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 3px 12px;
+  transform: skewX(18deg);
+}
+.game-app .scene:not([data-renderer="webgl"]) .board .island-node[data-unit-id="soil"][data-merge-level="2"]:has(.facility-detail > .sprite) > .sprite,
+.game-app .scene:not([data-renderer="webgl"]) .island-node[data-unit-id="soil"][data-merge-level="2"] .facility-detail > .sprite {
+  position: absolute;
+  left: 0;
+  top: 6%;
+  width: 58%;
+  height: 80%;
+}
+.game-app .scene:not([data-renderer="webgl"]) .island-node[data-unit-id="soil"][data-merge-level="2"] .facility-detail > .sprite {
+  left: 44%;
+  top: 18%;
+  filter: brightness(.9);
+}
+
+.game-app .island-node.merge-target {
+  border-radius: 10px;
+  outline: 1px solid #eed0a2;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px #435e4db3;
+}
+.game-app #drop-footprint[data-merge="ready"] {
+  border: 2px solid #bb9265;
+  background: #53765c43;
+  box-shadow: inset 0 0 0 1px #edd5af, 0 0 0 1px #3e5a49;
+}
+.game-app #drag-ghost[data-merge="ready"] .drag-label {
+  border-color: #c9a57d;
+  background: #364d42;
+  color: #f8e5cb;
+}
+.game-app #placement-readout[data-tone="merge"] {
+  border-color: #a57b50;
+  background: #e8ecdf;
+  color: #334d3d;
+}

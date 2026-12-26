@@ -1,0 +1,191 @@
+.frontier-expedition-map {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 28rem);
+  aspect-ratio: 360 / 430;
+  margin-inline: auto;
+  background: radial-gradient(ellipse at 49% 48%, #f1ebcf70 0, #cfddbe47 48%, transparent 73%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.frontier-expedition-map[data-theme="tide"] {
+  background: radial-gradient(ellipse at 49% 48%, #f1ead16e 0, #bdd6ce55 49%, transparent 75%);
+}
+
+.frontier-expedition-map[data-theme="forest"] {
+  background: radial-gradient(ellipse at 49% 48%, #e3eaca7a 0, #a8c39b54 49%, transparent 75%);
+}
+
+.frontier-expedition-map[data-theme="ridge"] {
+  background: radial-gradient(ellipse at 49% 48%, #e2e4d77a 0, #b9c5b456 49%, transparent 75%);
+}
+
+.frontier-expedition-map[data-theme="ruin"] {
+  background: radial-gradient(ellipse at 49% 48%, #f1e4c37a 0, #c8cabb56 49%, transparent 75%);
+}
+
+.frontier-expedition-map[data-theme="ocean"] {
+  background: radial-gradient(ellipse at 49% 48%, #e0eae37a 0, #9dc3cb56 49%, transparent 75%);
+}
+
+.frontier-expedition-landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.frontier-expedition-room {
+  --marker-ring: #9ba68d;
+  --marker-fill: #536759;
+  --marker-ink: #f6efd7;
+  position: absolute;
+  z-index: 1;
+  inset: var(--room-y) auto auto var(--room-x);
+  display: grid;
+  grid-template-rows: 44px auto;
+  justify-items: center;
+  align-items: center;
+  width: 54px;
+  min-height: 59px;
+  padding: 0;
+  overflow: visible;
+  transform: translate(-50%, -22px);
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.frontier-expedition-room[data-kind="fight"] { --marker-fill: #744e43; }
+.frontier-expedition-room[data-kind="loot"] { --marker-fill: #75623d; }
+.frontier-expedition-room[data-kind="encounter"] { --marker-fill: #66566f; }
+.frontier-expedition-room[data-kind="exit"] { --marker-fill: #43685d; }
+
+.frontier-expedition-room[data-state="visited"] {
+  --marker-ring: #c5c9a7;
+  --marker-fill: #65745c;
+}
+
+.frontier-expedition-room[data-state="reachable"] {
+  --marker-ring: #efcf84;
+  z-index: 2;
+}
+
+.frontier-expedition-room[data-state="here"] {
+  --marker-ring: #f0dcab;
+  --marker-fill: #284d43;
+  z-index: 3;
+}
+
+.frontier-expedition-map .frontier-expedition-room:disabled { opacity: 1; }
+
+.frontier-expedition-room-mark {
+  position: relative;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  color: var(--marker-ink);
+  border: 2px solid var(--marker-ring);
+  border-radius: 50%;
+  background: var(--marker-fill);
+  box-shadow: 0 2px 5px #293b3264, inset 0 0 0 1px #f3e9ca20;
+  pointer-events: none;
+  transition: transform .16s ease-out;
+}
+
+.frontier-expedition-room[data-state="locked"] .frontier-expedition-room-mark {
+  color: #f5edd4;
+  border-color: #abb39b;
+  opacity: .9;
+}
+
+.frontier-expedition-room[data-state="here"] .frontier-expedition-room-mark {
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 0 0 3px #f0dcab60, 0 3px 9px #23382d77;
+}
+
+.frontier-expedition-room[data-state="reachable"] .frontier-expedition-room-mark {
+  box-shadow: 0 0 0 2px #e8d29467, 0 4px 8px #23382d65;
+}
+
+.frontier-expedition-room-mark svg {
+  width: 20px;
+  height: 20px;
+}
+
+.frontier-expedition-room[data-cleared] .frontier-expedition-room-mark::after {
+  content: "";
+  position: absolute;
+  inset: -1px -2px auto auto;
+  width: 11px;
+  height: 11px;
+  background: #e2d9ab;
+  border: 2px solid #3b6951;
+  border-radius: 50%;
+}
+
+.frontier-expedition-room-label {
+  max-width: min(82px, 8.2em);
+  width: max-content;
+  padding: 2px 5px 3px;
+  overflow: hidden;
+  color: #f4f0db;
+  border-radius: 5px;
+  background: #36493de8;
+  font-size: clamp(10px, 2.7vw, 12px);
+  font-weight: 680;
+  line-height: 1.18;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.frontier-expedition-room[data-state="here"] .frontier-expedition-room-label {
+  color: #263e32;
+  background: #f4e4b4;
+}
+
+.frontier-expedition-room[data-state="reachable"] .frontier-expedition-room-label {
+  color: #2d4437;
+  background: #e6d5a8;
+}
+
+.frontier-expedition-room:enabled:active .frontier-expedition-room-mark { transform: scale(.93); }
+/* 沙盘棋子：标出队伍当前所在的房间。 */
+.frontier-expedition-token {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f0dcab;
+  box-shadow: 0 0 0 2px #284d43, 0 0 8px #f0dcabcc;
+  pointer-events: none;
+  animation: frontier-expedition-token-pulse 1.6s ease-in-out infinite;
+}
+@keyframes frontier-expedition-token-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-expedition-token { animation: none; }
+}
+.frontier-expedition-room:focus-visible { outline: 2px solid #f8e2a9; outline-offset: 1px; }
+
+@media (min-width: 600px) {
+  .frontier-expedition-map { width: min(100%, 28rem, max(18rem, calc((100dvh - 114px) * .837))); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frontier-expedition-room-mark { transition: none; }
+}

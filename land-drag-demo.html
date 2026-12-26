@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>大陆卡拖拽与磁吸拼接 Demo · 小小旷野</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 18%, #f7f1e3 0%, #e9dec8 62%, #d8cbb2 100%);
+      color: #1f2e28;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      padding: 20px 14px 40px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .hdr { text-align: center; margin-bottom: 22px; }
+    .hdr h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #203731; }
+    .hdr p { margin: 0; font-size: 13px; color: #5b6357; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(310px, 360px));
+      gap: 28px;
+      justify-content: center;
+      align-items: start;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: repeat(1, minmax(300px, 360px)); }
+    }
+    .col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .col-badge {
+      font-size: 12.5px; font-weight: 800; color: #203731;
+      background: rgba(255, 252, 244, 0.94);
+      border: 1.5px solid #cbb68f;
+      padding: 5px 14px; border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(32, 28, 20, 0.1);
+    }
+    .col-badge.is-new { background: #e8f2df; border-color: #7ca362; color: #24461d; }
+    .col-note {
+      font-size: 11.5px; line-height: 1.48; color: #4e564c; text-align: center; max-width: 340px;
+    }
+
+    .phone {
+      position: relative;
+      width: 346px;
+      height: 620px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 3px solid #2b3833;
+      background: radial-gradient(circle at 50% 42%, #364940 0%, #202d28 65%, #161f1b 100%);
+      box-shadow: 0 20px 44px rgba(18, 24, 21, 0.34);
+      user-select: none;
+    }
+    .top-pill {
+      position: absolute;
+      top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 10;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(24, 34, 30, 0.86);
+      border: 1px solid rgba(255, 226, 138, 0.45);
+      color: #fff6dc;
+      font-size: 11.5px; font-weight: 800; white-space: nowrap;
+    }
+
+    /* 等距浮岛棋盘（140x86 一块标准等距地块） */
+    .iso-stage {
+      position: absolute;
+      left: 50%; top: 42%;
+      width: 320px; height: 260px;
+      transform: translate(-50%, -50%);
+    }
+    .tile {
+      position: absolute;
+      width: 126px; height: 86px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .tile-top {
+      position: absolute; inset: 0 0 14px 0;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      background: linear-gradient(155deg, #9db474 0%, #7d9658 64%, #677f45 100%);
+    }
+    .tile-earth {
+      position: absolute; inset: 36px 0 0 0;
+      clip-path: polygon(0% 0%, 50% 72%, 100% 0%, 100% 28%, 50% 100%, 0% 28%);
+      background: linear-gradient(180deg, #7b6346 0%, #56422d 100%);
+    }
+    .tile-label {
+      position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%);
+      font-size: 10.5px; font-weight: 800; color: #f8f3e3;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    }
+
+    /* 旧版细线空框 */
+    .old-slot {
+      position: absolute;
+      width: 126px; height: 72px;
+      transform: translate(-50%, -50%);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      background: rgba(255, 232, 160, 0.08);
+      border: 1.5px dashed rgba(255, 226, 138, 0.65);
+    }
+    .old-slot-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+
+    /* 新版磁吸空位与 1:1 透视半透明虚影块 */
+    .snap-slot {
+      position: absolute;
+      width: 126px; height: 86px;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.2s ease;
+    }
+    .snap-slot .slot-outline {
+      position: absolute; inset: 0 0 14px 0;
+      background: rgba(255, 226, 138, 0.14);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      animation: slotPulse 1.5s ease-in-out infinite;
+    }
+    @keyframes slotPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .snap-slot.is-dim { opacity: 0.25; }
+    .snap-slot.is-snapped .slot-outline { display: none; }
+
+    .snap-ghost-block {
+      position: absolute; inset: 0;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(.22, 1.25, .36, 1);
+    }
+    .snap-slot.is-snapped .snap-ghost-block {
+      opacity: 0.88;
+      transform: translateY(0);
+    }
+    .snap-slot.is-committed .snap-ghost-block {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .snap-ghost-block .tile-top {
+      box-shadow: inset 0 0 0 2px rgba(206, 255, 168, 0.85);
+    }
+    .seam-glow {
+      position: absolute; inset: 0 0 14px 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .snap-slot.is-snapped .seam-glow { opacity: 1; }
+
+    .snap-tag {
+      position: absolute;
+      left: 50%; top: -16px;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(255, 252, 244, 0.96);
+      border: 1.5px solid #7aa65a;
+      color: #1f3320;
+      font-size: 11px; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    .snap-slot.is-snapped .snap-tag { opacity: 1; }
+
+    /* 地形主题色 */
+    .theme-meadowland .tile-top { background: linear-gradient(155deg, #b5d07f 0%, #86a654 64%, #6a8a3d 100%); }
+    .theme-terrace .tile-top    { background: linear-gradient(155deg, #8aa67d 0%, #64825c 64%, #496643 100%); }
+    .theme-shoal .tile-top      { background: linear-gradient(155deg, #98c7c4 0%, #6ba3a4 64%, #4f8082 100%); }
+    .theme-ruinland .tile-top   { background: linear-gradient(155deg, #c2b69a 0%, #9b8c6f 64%, #7a6c52 100%); }
+
+    /* 底部大陆卡槽 */
+    .land-dock {
+      position: absolute;
+      left: 12px; right: 12px; bottom: 14px;
+      padding: 10px 8px;
+      border-radius: 18px;
+      background: rgba(250, 245, 233, 0.94);
+      border: 1.5px solid #d5c4a3;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      z-index: 12;
+    }
+    .land-card {
+      border-radius: 10px;
+      border: 1.5px solid #7c96a8;
+      background: linear-gradient(180deg, #fafdff 0%, #dce7ef 100%);
+      padding: 6px 4px;
+      text-align: center;
+      cursor: grab;
+      touch-action: none;
+      box-shadow: 0 3px 8px rgba(24, 32, 38, 0.16);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .land-card:active { cursor: grabbing; }
+    .land-card .swatch {
+      width: 34px; height: 22px; margin: 0 auto 4px;
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+    }
+    .land-card strong { display: block; font-size: 11.5px; color: #1f2e28; }
+    .land-card span { display: block; font-size: 9.5px; color: #546875; margin-top: 1px; }
+
+    /* 空中缩略浮岛虚影（位于手指上方 45px 防遮挡） */
+    .air-ghost {
+      position: fixed;
+      z-index: 999;
+      pointer-events: none;
+      width: 92px; height: 64px;
+      transform: translate(-50%, calc(-50% - 45px));
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.45));
+      opacity: 0.9;
+    }
+    .air-ghost .tile { width: 92px; height: 64px; left: 50%; top: 50%; }
+    .air-ghost-tip {
+      position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%);
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(24, 34, 30, 0.88); color: #fff6dc;
+      font-size: 10px; font-weight: 700; white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hdr">
+      <h1>「大陆卡拖拽 · 双态拼接虚影」对比 Demo（右屏可试拖）</h1>
+      <p>右屏可拖动底部任意一张大陆卡（花甸/风台/云岸/古墟）：空中带防遮挡缩略浮岛块，靠近岛边空位自动磁吸成 1:1 透视虚影并亮起接驳边</p>
+    </div>
+
+    <div class="grid">
+      <!-- 左屏：现状 -->
+      <div class="col">
+        <span class="col-badge">现状（只有细线空框）</span>
+        <div class="phone">
+          <div class="top-pill">拖起大陆卡只看到细线空框</div>
+          <div class="iso-stage">
+            <svg class="old-slot-svg" viewBox="0 0 320 260">
+              <polygon points="223,55 286,91 223,127 160,91" fill="rgba(255,226,138,0.06)" stroke="rgba(255,226,138,0.65)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <polygon points="223,127 286,163 223,199 160,163" fill="rgba(255,226,138,0.06)" stroke="rgba(255,226,138,0.65)" stroke-width="1.5" stroke-dasharray="5 5"/>
+              <polygon points="97,127 160,163 97,199 34,163" fill="rgba(255,226,138,0.06)" stroke="rgba(255,226,138,0.65)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            </svg>
+            <div class="tile" style="left:160px; top:132px;">
+              <div class="tile-earth"></div>
+              <div class="tile-top"></div>
+              <div class="tile-label">初始浮岛</div>
+            </div>
+          </div>
+          <div class="land-dock" style="grid-template-columns: 1fr;">
+            <div class="land-card" style="width:86px; margin:0 auto; cursor:default;">
+              <div class="swatch" style="background:#86a654;"></div>
+              <strong>花甸</strong>
+              <span>仅文字提示</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-note">拖拽时岛边只有空框，看不出接上去的地形样貌、接驳边，也不知道附带什么物产。</div>
+      </div>
+
+      <!-- 右屏：新方案（可交互试拖） -->
+      <div class="col">
+        <span class="col-badge is-new">新方案 · 双态拼接虚影 + 磁吸接驳边（可试拖）</span>
+        <div class="phone" id="landDemoPhone">
+          <div class="top-pill" id="landDemoStatus">按住下方任意大陆卡，拖向岛边亮框处</div>
+
+          <div class="iso-stage" id="landIsoStage">
+            <!-- 3 个磁吸空位（东北 / 东南 / 西南） -->
+            <div class="snap-slot" data-slot="ne" style="left:223px; top:96px;">
+              <div class="slot-outline"></div>
+              <div class="snap-ghost-block">
+                <div class="tile-earth"></div>
+                <div class="tile-top"></div>
+              </div>
+              <svg class="seam-glow" viewBox="0 0 126 72">
+                <line x1="0" y1="36" x2="63" y2="72" stroke="#b9ff8a" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div class="snap-tag"></div>
+            </div>
+
+            <div class="tile" style="left:160px; top:132px; z-index:2;">
+              <div class="tile-earth"></div>
+              <div class="tile-top"></div>
+              <div class="tile-label">初始浮岛</div>
+            </div>
+
+            <div class="snap-slot" data-slot="se" style="left:223px; top:168px; z-index:3;">
+              <div class="slot-outline"></div>
+              <div class="snap-ghost-block">
+                <div class="tile-earth"></div>
+                <div class="tile-top"></div>
+              </div>
+              <svg class="seam-glow" viewBox="0 0 126 72">
+                <line x1="0" y1="36" x2="63" y2="0" stroke="#b9ff8a" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div class="snap-tag"></div>
+            </div>
+
+            <div class="snap-slot" data-slot="sw" style="left:97px; top:168px; z-index:3;">
+              <div class="slot-outline"></div>
+              <div class="snap-ghost-block">
+                <div class="tile-earth"></div>
+                <div class="tile-top"></div>
+              </div>
+              <svg class="seam-glow" viewBox="0 0 126 72">
+                <line x1="63" y1="0" x2="126" y2="36" stroke="#b9ff8a" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+              <div class="snap-tag"></div>
+            </div>
+          </div>
+
+          <div class="land-dock" id="landDock">
+            <div class="land-card" data-land="meadowland">
+              <div class="swatch" style="background:#86a654;"></div>
+              <strong>花甸</strong><span>青果 · 白鹿</span>
+            </div>
+            <div class="land-card" data-land="terrace">
+              <div class="swatch" style="background:#64825c;"></div>
+              <strong>风台</strong><span>松林 · 岩羊</span>
+            </div>
+            <div class="land-card" data-land="shoal">
+              <div class="swatch" style="background:#6ba3a4;"></div>
+              <strong>云岸</strong><span>泉池 · 岸蛙</span>
+            </div>
+            <div class="land-card" data-land="ruinland">
+              <div class="swatch" style="background:#9b8c6f;"></div>
+              <strong>古墟</strong><span>古泉 · 云狐</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-note">空中拖拽时在指尖上方 45px 悬浮小型浮岛虚影防遮挡；进入空位磁吸范围即切换为 1:1 透视大陆虚影 + 发光接驳边 + 附带物产标签。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LANDS = {
+      meadowland: { name: '花甸', yield: '自带青果、白鹿' },
+      terrace:    { name: '风台', yield: '自带松林、岩羊' },
+      shoal:      { name: '云岸', yield: '自带泉池、湖岸蛙' },
+      ruinland:   { name: '古墟', yield: '自带古泉、云狐' },
+    };
+
+    const dock = document.getElementById('landDock');
+    const slots = [...document.querySelectorAll('#landIsoStage .snap-slot')];
+    const statusPill = document.getElementById('landDemoStatus');
+    let activeCardEl = null;
+    let activeLand = null;
+    let airGhost = null;
+    let snappedSlot = null;
+
+    function clearSnap() {
+      slots.forEach((s) => {
+        s.classList.remove('is-snapped', 'is-dim');
+        s.querySelector('.snap-ghost-block').className = 'snap-ghost-block';
+      });
+      snappedSlot = null;
+    }
+
+    dock?.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('.land-card[data-land]');
+      if (!card) return;
+      e.preventDefault();
+      card.setPointerCapture(e.pointerId);
+      activeCardEl = card;
+      activeLand = card.dataset.land;
+      card.style.opacity = '0.35';
+      statusPill.textContent = `正在拖动「${LANDS[activeLand].name}」· 靠近岛边空框自动吸附`;
+
+      airGhost = document.createElement('div');
+      airGhost.className = `air-ghost theme-${activeLand}`;
+      airGhost.innerHTML = `<div class="tile"><div class="tile-earth"></div><div class="tile-top"></div></div><div class="air-ghost-tip">${LANDS[activeLand].name}</div>`;
+      airGhost.style.left = `${e.clientX}px`;
+      airGhost.style.top = `${e.clientY}px`;
+      document.body.appendChild(airGhost);
+    });
+
+    dock?.addEventListener('pointermove', (e) => {
+      if (!activeCardEl || !airGhost) return;
+      airGhost.style.left = `${e.clientX}px`;
+      airGhost.style.top = `${e.clientY}px`;
+
+      // 检测是否进入任一空位的磁吸半径（含上方 45px 视觉偏移）
+      const probeX = e.clientX;
+      const probeY = e.clientY - 30;
+      let best = null;
+      let bestDist = 66;
+      for (const slot of slots) {
+        const r = slot.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height * 0.45;
+        const d = Math.hypot(probeX - cx, probeY - cy);
+        if (d < bestDist) {
+          bestDist = d;
+          best = slot;
+        }
+      }
+
+      if (best) {
+        snappedSlot = best;
+        airGhost.style.display = 'none';
+        slots.forEach((s) => {
+          const hit = s === best;
+          s.classList.toggle('is-snapped', hit);
+          s.classList.toggle('is-dim', !hit);
+          if (hit) {
+            s.querySelector('.snap-ghost-block').className = `snap-ghost-block theme-${activeLand}`;
+            s.querySelector('.snap-tag').textContent = `松手拼接「${LANDS[activeLand].name}」· ${LANDS[activeLand].yield}`;
+          }
+        });
+      } else {
+        clearSnap();
+        airGhost.style.display = 'block';
+      }
+    });
+
+    const endLandDrag = () => {
+      if (!activeCardEl) return;
+      activeCardEl.style.opacity = '1';
+      airGhost?.remove();
+      airGhost = null;
+      if (snappedSlot) {
+        const chosen = snappedSlot;
+        const info = LANDS[activeLand];
+        chosen.classList.add('is-committed');
+        statusPill.textContent = `已拼接「${info.name}」（${info.yield}）✓`;
+        setTimeout(() => {
+          chosen.classList.remove('is-committed');
+          clearSnap();
+          statusPill.textContent = '按住下方任意大陆卡，拖向岛边亮框处';
+        }, 1600);
+      } else {
+        clearSnap();
+        statusPill.textContent = '按住下方任意大陆卡，拖向岛边亮框处';
+      }
+      activeCardEl = null;
+      activeLand = null;
+    };
+    dock?.addEventListener('pointerup', endLandDrag);
+    dock?.addEventListener('pointercancel', endLandDrag);
+  </script>
+</body>
+</html>

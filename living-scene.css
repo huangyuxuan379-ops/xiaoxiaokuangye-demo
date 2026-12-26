@@ -1,0 +1,95 @@
+.game-app .island-node { isolation: isolate; }
+.game-app .island-node::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 16%;
+  right: 16%;
+  bottom: 5px;
+  height: 18%;
+  border-radius: 50%;
+  background: #244a524d;
+  filter: blur(2px);
+  pointer-events: none;
+}
+.game-app .island-node.life .sprite {
+  transform-origin: 50% var(--unit-anchor, 82%);
+  animation: none;
+}
+.game-app .island-node.plant .sprite { transform: scale(var(--plant-size, 1)); }
+.game-app .island-node[data-botany="wilt"] .sprite {
+  transform: scale(var(--plant-size, 1), calc(var(--plant-size, 1) * .74)) rotate(-8deg);
+  filter: saturate(.48) sepia(.48) brightness(.88) drop-shadow(0 1px 1px #4d473760);
+}
+.game-app .island-node.plant.depleted .sprite { opacity: .5; }
+.game-app .island-node[data-facing="left"] .sprite { transform: scaleX(-1); }
+.game-app .scene:not([data-renderer="webgl"]) .island-node:is(.depleted, .problem)[data-activity] .sprite { opacity: 1; }
+.game-app .island-node.depleted:is([data-activity="forage"], [data-activity="flee"], [data-activity="caught"]) .sprite { filter: none; }
+.game-app .island-node[data-motion-body] .sprite {
+  translate: 0 var(--motion-rise, 0%);
+  scale: var(--motion-sx, 1) var(--motion-sy, 1);
+  rotate: var(--motion-lean, 0rad);
+}
+.game-app .scene:not([data-renderer="webgl"]) .island-node[data-motion-body]::before { scale: var(--motion-shadow, 1) 1; opacity: var(--motion-shadow, 1); }
+.game-app .island-node[data-activity="hungry"] .sprite { filter: saturate(.75) brightness(.94); }
+.game-app .motion-caption, .game-app .plant-effect {
+  position: absolute;
+  left: 50%;
+  bottom: 84%;
+  width: max-content;
+  max-width: 120px;
+  translate: -50% 0;
+  pointer-events: none;
+  padding: 2px 5px;
+  border: 1px solid #70b486;
+  border-radius: 10px;
+  background: #f8fff2;
+  color: #2a623b;
+  font: 760 10px/1.35 var(--sans, sans-serif);
+  box-shadow: 0 2px 0 #2f855841;
+}
+.game-app .motion-caption { display: none; }
+.game-app .island-node[data-activity-label] .motion-caption { display: block; }
+.game-app .island-node:is([data-activity="hunt"], [data-activity="catch"]) .motion-caption { color: #8f3a24; background: #ffdfc5; border-color: #ef9e72; }
+.game-app .island-node:is([data-activity="hungry"], [data-activity="flee"], [data-activity="caught"]) .motion-caption { color: #3e588d; background: #e9f5ff; border-color: #a3bfdc; }
+.game-app .plant-effect { opacity: 0; background: #edffcf; }
+.game-app .island-node[data-botany="wilt"] .plant-effect { border-color: #dbad86; color: #754831; background: #fff0da; }
+.game-app .scene:not([data-renderer="webgl"]) .island-node[data-motion-mark] .motion-caption::after {
+  position: absolute;
+  right: -12px;
+  top: -4px;
+  color: var(--mark-color, #62b953);
+  opacity: var(--motion-mark-alpha, 0);
+  font-size: 14px;
+  text-shadow: 0 1px #fff, 1px 0 #fff;
+  content: var(--mark-text, "◆");
+}
+.game-app .island-node[data-motion-mark="fruit"] { --mark-color: #f37c7a; --mark-text: "●"; }
+.game-app .island-node[data-motion-mark="dash"] { --mark-color: #f2a049; --mark-text: "»"; }
+.game-app .island-node[data-motion-mark="sweat"] { --mark-color: #6bb7ed; --mark-text: "◕"; }
+.game-app .island-node[data-motion-mark="spark"] { --mark-color: #edb653; --mark-text: "✦"; }
+.game-app .island-node[data-motion-mark="sigh"] { --mark-color: #7798c9; --mark-text: "…"; }
+.game-app .fruit-cluster {
+  position: absolute;
+  top: 34%;
+  left: 26%;
+  display: grid;
+  grid-template-columns: repeat(2, 7px);
+  gap: 3px;
+  pointer-events: none;
+}
+.game-app .fruit-cluster i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #c75362;
+  border-radius: 46% 48% 50% 50%;
+  background: #f58676;
+  box-shadow: inset 1px 1px #ffd999, 0 1px 1px #6c775f53;
+}
+.game-app .scene:has(.life-feed:not([hidden])) #scene-tip:not(.map-error) { display: none; }
+.game-app #flows { opacity: .32; }
+.game-app .first-task:not([hidden]) + .scene #scene-tip:not(.map-error) { visibility: hidden; }
+.game-app .first-task:not([hidden]) + .scene .map-tools { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .game-app .island-node[data-motion-body] .sprite { translate: none; scale: none; rotate: none; }
+}
