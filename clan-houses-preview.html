@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>六大种族 3D 建筑体系总览（v130 · 住居 / 仓储 / 生产 18 座精雕 GLB）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #e9eee1;
+      color: #3a3126;
+      padding: 14px 22px 24px;
+    }
+    .header {
+      max-width: 1220px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 18px; color: #2f261c; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      border: 1.5px solid #b8aa8b;
+      background: #fbf8f0;
+      color: #4a3c2d;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #627c3a;
+      border-color: #4e652c;
+      color: #fffaf0;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #f6f2e7;
+      border: 2px solid #c9bc9c;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(58, 49, 38, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    .viewport {
+      width: 100%;
+      height: 266px;
+      position: relative;
+      background: linear-gradient(180deg, #d7e7f2 0%, #eaf0e2 100%);
+    }
+    .viewport canvas { width: 100%; height: 100%; display: block; }
+    .meta {
+      padding: 9px 14px 11px;
+      border-top: 1px solid #ddd2b8;
+      background: #fbf8f0;
+    }
+    .title { font-size: 15px; font-weight: 700; color: #2f261c; margin-bottom: 2px; }
+    .desc { font-size: 12px; color: #6b5d4d; line-height: 1.4; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>小小旷野 · 六大种族 3D 建筑体系总览（v131 · 含人屋比例 · 1-3 级外观 · 拖拽旋转）</h1>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <div class="tabs" id="tabs">
+        <button class="tab" data-tab="all">全部 24 座</button>
+        <button class="tab" data-tab="shelter">住居 (6)</button>
+        <button class="tab" data-tab="storage">仓储 (6)</button>
+        <button class="tab" data-tab="workshop">生产 (6)</button>
+        <button class="tab" data-tab="campfire">篝火 (6)</button>
+      </div>
+      <div class="tabs" id="levels">
+        <button class="tab lvl-tab" data-level="1">Lv.1 基础</button>
+        <button class="tab lvl-tab" data-level="2">Lv.2 扩建</button>
+        <button class="tab lvl-tab" data-level="3">Lv.3 精装</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="clan-building-upgrades.js?v=3"></script>
+  <script>
+    const texLoader = new THREE.TextureLoader();
+    const gltfLoader = new THREE.GLTFLoader();
+    const CATALOG = {
+      shelter: [
+        { id: 'human', url: 'assets/models/house.glb', span: 8.6, islandSpan: 13.2, charUrl: 'assets/iso/puppets/base_human.png', title: '人类 · 农舍', desc: '经典人字红瓦木梁农舍（house.glb 基准）' },
+        { id: 'fungi', url: 'assets/models/clans/fungi.glb', span: 8.4, islandSpan: 12.8, charUrl: 'assets/iso/puppets/base_fungi.png', title: '菌灵 · 菌伞居', desc: '奶白梨形菌柄 + 灰粉浆果斑点垂伞 + 菌褶 + 暖蜜孢子灯' },
+        { id: 'river', url: 'assets/models/clans/river.glb', span: 8.8, islandSpan: 13.6, charUrl: 'assets/iso/puppets/base_river.png', title: '河族 · 桩屋', desc: '金黄茅草船篷顶 + 高脚木桩 + 浅湾水洼系泊小舟 + 纸灯' },
+        { id: 'orc', url: 'assets/models/clans/orc.glb', span: 8.8, islandSpan: 13.6, charUrl: 'assets/iso/puppets/base_orc.png', title: '兽人 · 猎棚', desc: '暖米兽皮墙 + 圆木框架 + 焦糖鞍顶 + 河石暖光壁炉' },
+        { id: 'elf', url: 'assets/models/clans/elf.glb', span: 7.3, islandSpan: 13.0, charUrl: 'assets/iso/puppets/base_elf.png', title: '精灵 · 树屋', desc: '银白曲干桦树 + 螺旋木梯 + 弯檐星灯 + 立体手绘白桦叶簇' },
+        { id: 'dryad', url: 'assets/models/clans/dryad.glb', span: 8.6, islandSpan: 13.6, charUrl: 'assets/iso/puppets/base_dryad.png', title: '树精 · 灵树居', desc: '古树盘根拱门圣所 + 石灰石台阶 + 琥珀露水祭盆 + 立体古橡叶簇' },
+      ],
+      storage: [
+        { id: 'human', url: 'assets/models/clans/human-storage.glb', span: 8.2, islandSpan: 11.4, charUrl: 'assets/iso/puppets/base_human.png', title: '人类 · 仓库', desc: '木梁灰泥粮仓 + 双开木门装卸坡 + 麻袋木桶与滑轮吊梁' },
+        { id: 'fungi', url: 'assets/models/clans/fungi-storage.glb', span: 8.2, islandSpan: 11.4, charUrl: 'assets/iso/puppets/base_fungi.png', title: '菌灵 · 菌窖', desc: '半地下土丘石拱门 + 斑点菌盖遮雨棚 + 蘑菇箱与孢子灯' },
+        { id: 'river', url: 'assets/models/clans/river-storage.glb', span: 8.4, islandSpan: 11.8, charUrl: 'assets/iso/puppets/base_river.png', title: '河族 · 架高库', desc: '浅湾水池高脚木仓 + 金黄茅草顶 + 鱼箱木桶与水岸纸灯' },
+        { id: 'orc', url: 'assets/models/clans/orc-storage.glb', span: 8.4, islandSpan: 11.6, charUrl: 'assets/iso/puppets/base_orc.png', title: '兽人 · 猎物架', desc: '原木高架风干棚 + 焦糖兽皮顶 + 兽皮帘与柴火木箱' },
+        { id: 'elf', url: 'assets/models/clans/elf-storage.glb', span: 7.8, islandSpan: 11.2, charUrl: 'assets/iso/puppets/base_elf.png', title: '精灵 · 林间藏柜', desc: '银桦树荫三层藏果木架 + 果篮布匹 + 灰绿花瓣顶与星灯' },
+        { id: 'dryad', url: 'assets/models/clans/dryad-storage.glb', span: 8.4, islandSpan: 11.8, charUrl: 'assets/iso/puppets/base_dryad.png', title: '树精 · 根窖', desc: '古树盘根拱门地窖 + 种子陶罐 + 立体古橡叶冠与琥珀门光' },
+      ],
+      workshop: [
+        { id: 'human', url: 'assets/models/clans/human-workshop.glb', span: 8.2, islandSpan: 11.2, charUrl: 'assets/iso/puppets/base_human.png', title: '人类 · 木工棚', desc: '敞开式木工棚 + 刨木工作台 + 木马原木与墙挂工具架' },
+        { id: 'fungi', url: 'assets/models/clans/fungi-workshop.glb', span: 8.2, islandSpan: 11.4, charUrl: 'assets/iso/puppets/base_fungi.png', title: '菌灵 · 菌床培育棚', desc: '藤架斑点菌棚 + 三层发光孢子菌床 + 嫩芽蘑菇与陶水壶' },
+        { id: 'river', url: 'assets/models/clans/river-workshop.glb', span: 8.4, islandSpan: 11.8, charUrl: 'assets/iso/puppets/base_river.png', title: '河族 · 捕鱼簖', desc: '浅湾竹编捕鱼簖 + 茅草遮棚 + 晾鱼木架与系泊鱼笼' },
+        { id: 'orc', url: 'assets/models/clans/orc-workshop.glb', span: 8.4, islandSpan: 11.8, charUrl: 'assets/iso/puppets/base_orc.png', title: '兽人 · 熏制鞣皮棚', desc: '河石暖火熏肉烟囱 + 悬挂熏肉 + A 字木架绷制暖米生皮' },
+        { id: 'elf', url: 'assets/models/clans/elf-workshop.glb', span: 8.0, islandSpan: 11.4, charUrl: 'assets/iso/puppets/base_elf.png', title: '精灵 · 采露织亭', desc: '银桦林荫八角织亭 + 木织布机 + 发光集露石盆与星灯' },
+        { id: 'dryad', url: 'assets/models/clans/dryad-workshop.glb', span: 8.4, islandSpan: 11.8, charUrl: 'assets/iso/puppets/base_dryad.png', title: '树精 · 育苗灵圃', desc: '盘根树拱下的阶梯石苗圃 + 抽芽树苗 + 露水祭盆与花种灯' },
+      ],
+      campfire: [
+        { id: 'human', url: 'assets/models/clans/human-campfire.glb', span: 5.2, islandSpan: 5.8, charUrl: 'assets/iso/puppets/base_human.png', title: '人类 · 营火', desc: '圆石围火圈 + 交叉栎木 + 铁艺三脚架与吊锅' },
+        { id: 'fungi', url: 'assets/models/clans/fungi-campfire.glb', span: 5.2, islandSpan: 5.8, charUrl: 'assets/iso/puppets/base_fungi.png', title: '菌灵 · 暖孢炉', desc: '斑点红菌盖遮风罩 + 菌丝石座 + 暖金孢子炭火' },
+        { id: 'river', url: 'assets/models/clans/river-campfire.glb', span: 5.4, islandSpan: 6.0, charUrl: 'assets/iso/puppets/base_river.png', title: '河族 · 浮石火塘', desc: '浅滩水盘 + 卵石火台 + 竹木烤鱼架' },
+        { id: 'orc', url: 'assets/models/clans/orc-campfire.glb', span: 5.2, islandSpan: 5.8, charUrl: 'assets/iso/puppets/base_orc.png', title: '兽人 · 骨角火塘', desc: '深色玄武岩火台 + 四周兽角环绕 + 炙热铁栅焰心' },
+        { id: 'elf', url: 'assets/models/clans/elf-campfire.glb', span: 5.0, islandSpan: 5.6, charUrl: 'assets/iso/puppets/base_elf.png', title: '精灵 · 星火盆', desc: '白石底座 + 鎏金星火盘 + 白桦叶饰护柱' },
+        { id: 'dryad', url: 'assets/models/clans/dryad-campfire.glb', span: 5.2, islandSpan: 5.8, charUrl: 'assets/iso/puppets/base_dryad.png', title: '树精 · 琥珀露火坛', desc: '古树盘根托台 + 苔藓石盆 + 暖光琥珀树脂焰' },
+      ],
+    };
+
+    const params = new URLSearchParams(location.search);
+    const activeTab = ['shelter', 'storage', 'workshop', 'campfire', 'all'].includes(params.get('tab')) ? params.get('tab') : 'all';
+    const activeLevel = [1, 2, 3].includes(Number(params.get('level'))) ? Number(params.get('level')) : 1;
+    document.querySelectorAll('#tabs .tab').forEach((btn) => {
+      if (btn.dataset.tab === activeTab) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        const u = new URL(location.href);
+        u.searchParams.set('tab', btn.dataset.tab);
+        location.href = u.toString();
+      });
+    });
+    document.querySelectorAll('#levels .lvl-tab').forEach((btn) => {
+      if (Number(btn.dataset.level) === activeLevel) btn.classList.add('active');
+      btn.addEventListener('click', () => {
+        const u = new URL(location.href);
+        u.searchParams.set('level', btn.dataset.level);
+        location.href = u.toString();
+      });
+    });
+
+    const SHELTER_TIERS = {
+      human: {
+        1: { url: 'assets/models/clans/human-lv1.glb', span: 7.4, islandSpan: 11.4, title: '人类 · 拓荒木草屋 (Lv.1)', desc: '原木桩框架 + 厚实金黄茅草顶 + 柴火木桶（独立 1 级模型）' },
+        2: { url: 'assets/models/house.glb', span: 8.6, islandSpan: 13.2, title: '人类 · 红瓦农舍 (Lv.2)', desc: '经典白泥木梁 + 红瓦人字屋顶（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/human-lv3.glb', span: 8.6, islandSpan: 14.4, title: '人类 · 石砌庄园大厅 (Lv.3)', desc: '切石台基门廊 + 半木构二层 + 蓝瓦鎏金钟楼尖塔（独立 3 级模型）' },
+      },
+      fungi: {
+        1: { url: 'assets/models/clans/fungi-lv1.glb', span: 7.4, islandSpan: 11.2, title: '菌灵 · 小单伞菌窝 (Lv.1)', desc: '简朴单层红伞土包菌窝 + 原木圆门（独立 1 级模型）' },
+        2: { url: 'assets/models/clans/fungi.glb', span: 8.4, islandSpan: 12.8, title: '菌灵 · 菌伞居 (Lv.2)', desc: '奶白梨形菌柄 + 灰粉浆果斑点垂伞 + 菌褶 + 暖蜜孢子灯（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/fungi-lv3.glb', span: 8.8, islandSpan: 14.2, title: '菌灵 · 双层晶簇菌殿 (Lv.3)', desc: '菌丝石基 + 双层王冠菌伞 + 暖光老虎窗 + 荧光蓝晶柱（独立 3 级模型）' },
+      },
+      river: {
+        1: { url: 'assets/models/clans/river-lv1.glb', span: 7.6, islandSpan: 11.6, title: '河族 · 竹筏苇棚 (Lv.1)', desc: '浅滩短木桩 + 竹木苇草歇脚棚（独立 1 级模型）' },
+        2: { url: 'assets/models/clans/river.glb', span: 8.8, islandSpan: 13.6, title: '河族 · 桩屋 (Lv.2)', desc: '金黄茅草船篷顶 + 高脚木桩 + 浅湾水洼系泊小舟 + 纸灯（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/river-lv3.glb', span: 9.0, islandSpan: 14.4, title: '河族 · 双层水榭楼阁 (Lv.3)', desc: '双层飞檐茅草楼阁 + 灯笼观景廊 + 红金河旗 + 系泊小舟（独立 3 级模型）' },
+      },
+      orc: {
+        1: { url: 'assets/models/clans/orc-lv1.glb', span: 7.6, islandSpan: 11.6, title: '兽人 · 锥顶兽皮帐 (Lv.1)', desc: '粗木撑杆 + 兽皮锥顶猎帐 + 营火石圈（独立 1 级模型）' },
+        2: { url: 'assets/models/clans/orc.glb', span: 8.8, islandSpan: 13.6, title: '兽人 · 猎棚 (Lv.2)', desc: '暖米兽皮墙 + 圆木框架 + 焦糖鞍顶 + 河石暖光壁炉（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/orc-lv3.glb', span: 9.0, islandSpan: 14.4, title: '兽人 · 酋长长屋要塞 (Lv.3)', desc: '石骨台基 + 二层牛角骨雕望楼 + 炽焰火盆 + 部落战旗（独立 3 级模型）' },
+      },
+      elf: {
+        1: { url: 'assets/models/clans/elf-lv1.glb', span: 7.2, islandSpan: 11.2, title: '精灵 · 树杈吊帐露台 (Lv.1)', desc: '白桦树枝平台 + 编织叶篷 + 绳梯（独立 1 级模型）' },
+        2: { url: 'assets/models/clans/elf.glb', span: 7.3, islandSpan: 13.0, title: '精灵 · 树屋 (Lv.2)', desc: '银白曲干桦树 + 螺旋木梯 + 弯檐星灯 + 立体手绘白桦叶簇（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/elf-lv3.glb', span: 8.6, islandSpan: 14.2, title: '精灵 · 双层星辉树阁 (Lv.3)', desc: '双层环抱白桦树阁 + 星辉尖塔 + 发光月晶与双侧星灯（独立 3 级模型）' },
+      },
+      dryad: {
+        1: { url: 'assets/models/clans/dryad-lv1.glb', span: 7.4, islandSpan: 11.6, title: '树精 · 树洞苔藓小龛 (Lv.1)', desc: '盘根树洞小龛 + 琥珀露珠 + 嫩枝树苗（独立 1 级模型）' },
+        2: { url: 'assets/models/clans/dryad.glb', span: 8.6, islandSpan: 13.6, title: '树精 · 灵树居 (Lv.2)', desc: '古树盘根拱门圣所 + 石灰石台阶 + 琥珀露水祭盆 + 古橡叶簇（独立 2 级模型）' },
+        3: { url: 'assets/models/clans/dryad-lv3.glb', span: 8.8, islandSpan: 14.4, title: '树精 · 圣树古根殿堂 (Lv.3)', desc: '古橡圣树双层心木殿堂 + 石阶祭坛 + 琥珀灵石尖塔（独立 3 级模型）' },
+      },
+    };
+
+    const tagList = (kind) => CATALOG[kind].map((item) => {
+      if (kind === 'shelter' && SHELTER_TIERS[item.id]) {
+        const tier = SHELTER_TIERS[item.id][activeLevel] || SHELTER_TIERS[item.id][2];
+        return { ...item, kind, ...tier, isTieredShelter: true };
+      }
+      return { ...item, kind };
+    });
+    const list = activeTab === 'all'
+      ? [...tagList('shelter'), ...tagList('storage'), ...tagList('workshop'), ...tagList('campfire')]
+      : tagList(activeTab);
+
+    const grid = document.getElementById('grid');
+    const views = [];
+
+    list.forEach((clan) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const vp = document.createElement('div');
+      vp.className = 'viewport';
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.innerHTML = `<div class="title">${clan.title}</div><div class="desc">${clan.desc}</div>`;
+      card.appendChild(vp);
+      card.appendChild(meta);
+      grid.appendChild(card);
+
+      const scene = new THREE.Scene();
+      const w = vp.clientWidth || 380;
+      const h = vp.clientHeight || 266;
+      const camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
+      camera.position.set(11.2, 9.2, 14.4);
+      camera.lookAt(0, 2.8, 0);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      renderer.shadowMap.enabled = true;
+      if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+      else if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+      vp.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xcfe4f5, 0x948c6a, 0.92));
+      const key = new THREE.DirectionalLight(0xffe8c2, 1.05);
+      key.position.set(-9, 14, 11);
+      key.castShadow = true;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xfff1dc, 0.45);
+      fill.position.set(9, 7, 10);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xfff3da, 0.3);
+      rim.position.set(10, 8, -9);
+      scene.add(rim);
+
+      const ground = new THREE.Mesh(
+        new THREE.CylinderGeometry(5.6, 5.8, 0.45, 28),
+        new THREE.MeshStandardMaterial({ color: 0xa5b178, roughness: 0.95, metalness: 0.0 })
+      );
+      ground.position.y = -0.225;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      texLoader.load(clan.charUrl, (tex) => {
+        if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        const img = tex.image;
+        const aspect = img && img.height ? img.width / img.height : 1;
+        const charH = 4.6 * (clan.span / clan.islandSpan);
+        const charW = charH * aspect;
+        const standee = new THREE.Mesh(
+          new THREE.PlaneGeometry(charW, charH),
+          new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.4, side: THREE.DoubleSide })
+        );
+        standee.position.set(3.55, charH * 0.5, 3.25);
+        standee.lookAt(camera.position.x, charH * 0.5, camera.position.z);
+        pivot.add(standee);
+      });
+
+      gltfLoader.load(`${clan.url}?v=130`, (gltf) => {
+        const root = gltf.scene || gltf.scenes[0];
+        root.traverse((ch) => {
+          if (!ch.isMesh) return;
+          ch.castShadow = true;
+          ch.receiveShadow = true;
+          const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+          for (const mat of mats) {
+            if (!mat) continue;
+            if (mat.alphaTest > 0 || mat.transparent) ch.receiveShadow = false;
+            if (typeof mat.roughness === 'number') mat.roughness = Math.max(mat.roughness, 0.82);
+            if (typeof mat.metalness === 'number') mat.metalness = Math.min(mat.metalness, 0.08);
+          }
+        });
+        root.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(root);
+        const center = box.getCenter(new THREE.Vector3());
+        const size = box.getSize(new THREE.Vector3());
+        const holder = new THREE.Group();
+        root.position.set(-center.x, -box.min.y, -center.z);
+        holder.add(root);
+        const s = clan.span / (Math.max(size.x, size.z, size.y * 0.92) || 1);
+        holder.scale.setScalar(s);
+        const buildingGroup = new THREE.Group();
+        buildingGroup.add(holder);
+        buildingGroup.rotation.y = clan.id === 'elf' ? 0.45 : clan.id === 'fungi' ? -0.2 : 0.22;
+        if (clan.url.endsWith('house.glb')) {
+          root.traverse((ch) => {
+            if (!ch.isMesh || !ch.material?.color) return;
+            ch.material = ch.material.clone();
+            const c = ch.material.color;
+            const isRoof = c.r > c.b * 1.25 && c.r > 0.35;
+            const isWall = !isRoof && c.r > 0.35 && c.g > 0.35 && Math.abs(c.r - c.b) < 0.14;
+            if (isRoof) c.lerp(new THREE.Color(0xb35634), 0.72);
+            else if (isWall) c.setHex(0xeae0c8);
+          });
+        }
+        if (!clan.isTieredShelter && clan.kind !== 'campfire' && window.ClanBuildingUpgrades?.attach && activeLevel >= 2) {
+          const lvlScale = activeLevel >= 3 ? 1.06 : 1.03;
+          buildingGroup.scale.setScalar(lvlScale);
+          window.ClanBuildingUpgrades.attach(buildingGroup, clan.kind, clan.id, activeLevel, clan.span);
+        }
+        pivot.add(buildingGroup);
+      });
+
+      let dragging = false, prevX = 0;
+      vp.addEventListener('pointerdown', (e) => { dragging = true; prevX = e.clientX; });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        pivot.rotation.y += (e.clientX - prevX) * 0.01;
+        prevX = e.clientX;
+      });
+
+      views.push({ renderer, scene, camera });
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      for (const v of views) v.renderer.render(v.scene, v.camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

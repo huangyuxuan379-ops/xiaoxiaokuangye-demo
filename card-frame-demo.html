@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>五类卡牌统一家族边框设计 Demo · 小小旷野</title>
+  <style>
+    @property --jade-angle {
+      syntax: "<angle>";
+      inherits: false;
+      initial-value: 0deg;
+    }
+    @keyframes jadeFlow {
+      to { --jade-angle: 360deg; }
+    }
+    @keyframes sheenSweep {
+      0%   { background-position: -60% -60%; }
+      50%  { background-position: 160% 160%; }
+      100% { background-position: -60% -60%; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #faf6ec 0%, #ede4d3 60%, #e1d4be 100%);
+      color: #24312b;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      padding: 20px 14px 40px;
+    }
+    .demo-wrap { max-width: 1240px; margin: 0 auto; }
+    .demo-header { text-align: center; margin-bottom: 24px; }
+    .demo-header h1 { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #233c38; }
+    .demo-header p { margin: 0; font-size: 13px; color: #5c6358; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(205px, 1fr));
+      gap: 18px;
+      align-items: start;
+      justify-items: center;
+    }
+    @media (max-width: 1120px) {
+      .demo-grid { grid-template-columns: repeat(3, minmax(210px, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .demo-grid { grid-template-columns: repeat(1, minmax(220px, 1fr)); }
+    }
+
+    .demo-col {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .demo-label {
+      font-size: 12px; font-weight: 800; color: #233c38;
+      background: rgba(255, 252, 244, 0.94);
+      border: 1px solid #d6c5a3;
+      padding: 4px 11px; border-radius: 999px;
+    }
+    .demo-note {
+      max-width: 214px; font-size: 11px; line-height: 1.48; color: #565d53; text-align: center;
+    }
+
+    .card-stage {
+      width: 214px;
+      height: 353px; /* 1 : 1.65 */
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .card-3d {
+      position: relative; width: 100%; height: 100%;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.28s cubic-bezier(.22, 1.15, .36, 1);
+    }
+    .card-stage.is-flipped .card-3d {
+      transform: rotateY(180deg);
+      transition: transform 0.55s cubic-bezier(.22, 1.15, .36, 1);
+    }
+    .card-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      overflow: visible;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+      border-radius: 15px;
+      border: 2px solid rgba(232, 198, 122, 0.9);
+      background: #233c38 url("assets/pack/card-back.webp?v=1") center / cover no-repeat;
+      box-shadow: 0 4px 0 #182b27, 0 6px 0 #111f1c, 0 20px 38px rgba(18, 28, 26, 0.40);
+    }
+
+    /* 统一白玉厚卡底座（按牌型微调玉色温与边厚色） */
+    .card-shell {
+      position: absolute; inset: 0; border-radius: 15px; overflow: hidden; padding: 7px;
+      background: linear-gradient(155deg, var(--jade-top, #fffdf7) 0%, var(--jade-mid, #f1e8d6) 55%, var(--jade-bot, #e2d5bc) 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+        inset 1.5px 0 0 rgba(255, 255, 255, 0.72),
+        inset -1.5px -1.5px 0 rgba(178, 158, 124, 0.52),
+        0 4px 0 var(--edge-1, #d9ccb2),
+        0 6px 0 var(--edge-2, #bdae90),
+        0 20px 38px rgba(28, 26, 20, 0.34);
+      display: flex; flex-direction: column; justify-content: flex-end;
+    }
+    .type-companion { --jade-top: #fffdf7; --jade-mid: #f1e8d6; --jade-bot: #e2d5bc; --edge-1: #d9ccb2; --edge-2: #bdae90; }
+    .type-animal    { --jade-top: #fcfffd; --jade-mid: #e8f1eb; --jade-bot: #d5e3da; --edge-1: #cad9cf; --edge-2: #adbfb3; }
+    .type-plant     { --jade-top: #fcfff8; --jade-mid: #ecf2e2; --jade-bot: #d9e4ca; --edge-1: #ced9bf; --edge-2: #b2c09f; }
+    .type-building  { --jade-top: #fffaf5; --jade-mid: #f3e6d8; --jade-bot: #e4d0bc; --edge-1: #dac5b0; --edge-2: #bda48c; }
+    .type-land      { --jade-top: #fafdff; --jade-mid: #e7eff4; --jade-bot: #d2dfe8; --edge-1: #c6d5df; --edge-2: #a8bac7; }
+
+    .art-recess {
+      position: relative; width: 100%; height: 100%; border-radius: 10px; overflow: hidden;
+      background: #e8decb; display: flex; flex-direction: column; justify-content: flex-end;
+      box-shadow: inset 0 3px 9px rgba(32, 28, 20, 0.34), inset 0 0 0 1px rgba(154, 134, 98, 0.42), 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+    .art-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 14%; z-index: 1;
+    }
+
+    .jade-flow {
+      position: absolute; inset: 0; border-radius: 15px; padding: 7px;
+      background: conic-gradient(from var(--jade-angle), rgba(255,243,210,0.85) 0deg, rgba(255,255,255,0.95) 70deg, rgba(206,230,245,0.82) 150deg, rgba(255,255,255,0.95) 230deg, rgba(255,238,202,0.85) 310deg, rgba(255,243,210,0.85) 360deg);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude;
+      mix-blend-mode: soft-light; opacity: 0.92; animation: jadeFlow 6.5s linear infinite; z-index: 4; pointer-events: none;
+    }
+    .card-glare {
+      position: absolute; inset: 0; border-radius: 15px; z-index: 6; pointer-events: none;
+      background:
+        radial-gradient(circle at var(--mx, 42%) var(--my, 28%), rgba(255,255,255,0.32) 0%, rgba(255,248,224,0.12) 28%, transparent 62%),
+        linear-gradient(118deg, transparent 26%, rgba(255,255,255,0.22) 46%, rgba(232,244,252,0.16) 52%, transparent 68%);
+      background-size: 100% 100%, 240% 240%; mix-blend-mode: screen; animation: sheenSweep 6s ease-in-out infinite;
+    }
+
+    .caption-washi {
+      position: relative; z-index: 3; padding: 36px 14px 12px;
+      background: linear-gradient(180deg, rgba(252,248,239,0) 0%, rgba(252,248,239,0.82) 32%, rgba(250,245,233,0.96) 64%, rgba(246,239,222,0.99) 100%);
+      text-align: center;
+    }
+    .caption-washi .name {
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+      font-size: 16.5px; font-weight: 900; color: #1f2e28; letter-spacing: 0.12em;
+    }
+    .caption-washi .tag {
+      font-size: 10px; font-weight: 700; color: #6e5a38; margin-left: 4px; letter-spacing: 0.05em;
+    }
+    .caption-washi .desc {
+      margin-top: 3px; font-size: 10.5px; font-weight: 600; color: #36423c; line-height: 1.38;
+    }
+
+    .ornament-svg {
+      position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; overflow: visible;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-wrap">
+    <div class="demo-header">
+      <h1>五类卡牌统一白玉家族设计 Demo（基于定版 A · 1 : 1.65）</h1>
+      <p>统一圆角白玉厚卡凹槽与宣纸铭文区，通过玉石微色温、顶部冠饰造型、宝石颜色与角花纹样一眼区分 5 类牌</p>
+    </div>
+
+    <div class="demo-grid">
+      <!-- 1. 同行者 / 智慧伙伴 -->
+      <div class="demo-col">
+        <span class="demo-label">1. 同行者 / 伙伴（莲花金冠·翠玉）</span>
+        <div class="card-stage">
+          <div class="card-3d">
+            <div class="card-face">
+              <div class="card-shell type-companion">
+                <div class="art-recess">
+                  <img class="art-img" src="assets/card-art-f/elf.webp" alt="">
+                  <div class="caption-washi">
+                    <div><span class="name">岚汐</span><span class="tag">· 同行者</span></div>
+                    <div class="desc">走出林间的精灵，带来一只白鹿。</div>
+                  </div>
+                </div>
+                <div class="jade-flow"></div>
+                <div class="card-glare"></div>
+              </div>
+              <svg class="ornament-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gComp" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff0b8"/><stop offset="35%" stop-color="#c49a45"/><stop offset="70%" stop-color="#f5dc93"/><stop offset="100%" stop-color="#8b6623"/>
+                  </linearGradient>
+                  <filter id="dShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.4" stdDeviation="1.2" flood-color="#2c2416" flood-opacity="0.45"/></filter>
+                </defs>
+                <g filter="url(#dShadow)" stroke="url(#gComp)" stroke-linecap="round">
+                  <path d="M84 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H168" stroke-width="1.7"/>
+                  <path d="M88 7.5 H21 Q7.5 7.5 7.5 21 V362 M244.5 362 V21 Q244.5 7.5 231 7.5 H164 M56 408.5 H196" stroke-opacity="0.76" stroke-width="1"/>
+                  <!-- 莲花冠 + 翠玉珠 -->
+                  <path d="M126 -14 C120 -5, 119 2, 126 6 C133 2, 132 -5, 126 -14 Z" fill="url(#gComp)" stroke-width="1.2"/>
+                  <path d="M120 2 C113 -6, 108 -8, 104 -4 C109 -1, 113 3, 117 5 M132 2 C139 -6, 144 -8, 148 -4 C143 -1, 139 3, 135 5" fill="#f7eed8" stroke-width="1.3"/>
+                  <path d="M116 4 C105 4, 96 -2, 89 2 C85 4, 86 9, 91 8 M136 4 C147 4, 156 -2, 163 2 C167 4, 166 9, 161 8" stroke-width="1.4"/>
+                  <circle cx="126" cy="7" r="2.5" fill="#4f8b75" stroke="#fff2c4" stroke-width="0.9"/>
+                  <!-- 卷草角花 -->
+                  <path d="M9 407 C14 396, 22 390, 29 388 C26 396, 20 403, 9 407 Z" fill="url(#gComp)" fill-opacity="0.85" stroke-width="1.1"/>
+                  <path d="M9 394 C10 385, 15 379, 20 379 M22 407 C31 406, 38 402, 41 397" stroke-width="1.25"/>
+                  <g transform="translate(252,0) scale(-1,1)">
+                    <path d="M9 407 C14 396, 22 390, 29 388 C26 396, 20 403, 9 407 Z" fill="url(#gComp)" fill-opacity="0.85" stroke-width="1.1"/>
+                    <path d="M9 394 C10 385, 15 379, 20 379 M22 407 C31 406, 38 402, 41 397" stroke-width="1.25"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="card-face card-back"></div>
+          </div>
+        </div>
+        <div class="demo-note">暖羊脂白玉 + 经典鎏金莲花冠 + 翠玉珠，定版 A 基准。</div>
+      </div>
+
+      <!-- 2. 生灵 -->
+      <div class="demo-col">
+        <span class="demo-label">2. 生灵（灵羽双翼冠·琥珀珠）</span>
+        <div class="card-stage">
+          <div class="card-3d">
+            <div class="card-face">
+              <div class="card-shell type-animal">
+                <div class="art-recess">
+                  <img class="art-img" src="assets/card-art-f/deer.webp" alt="">
+                  <div class="caption-washi">
+                    <div><span class="name">白鹿</span><span class="tag">· 生灵</span></div>
+                    <div class="desc">踏露而行的灵兽，能安抚周边小兽。</div>
+                  </div>
+                </div>
+                <div class="jade-flow"></div>
+                <div class="card-glare"></div>
+              </div>
+              <svg class="ornament-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gAnim" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#fff4cc"/><stop offset="40%" stop-color="#c9a55a"/><stop offset="100%" stop-color="#8b7341"/>
+                  </linearGradient>
+                </defs>
+                <g filter="url(#dShadow)" stroke="url(#gAnim)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M82 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H170" stroke-width="1.65"/>
+                  <path d="M86 7.5 H21 Q7.5 7.5 7.5 21 V364 M244.5 364 V21 Q244.5 7.5 231 7.5 H166 M52 408.5 H200" stroke-opacity="0.74" stroke-width="0.95"/>
+                  <!-- 双翼灵羽冠 + 琥珀宝石 -->
+                  <path d="M126 -11 L131 0 L126 6 L121 0 Z" fill="#df9b38" stroke="#fff3c8" stroke-width="1"/>
+                  <path d="M121 2 C110 -8, 96 -10, 86 -3 C94 -1, 102 2, 114 4 M115 3 C106 -1, 98 0, 91 5" stroke-width="1.35"/>
+                  <path d="M131 2 C142 -8, 156 -10, 166 -3 C158 -1, 150 2, 138 4 M137 3 C146 -1, 154 0, 161 5" stroke-width="1.35"/>
+                  <!-- 羽叶角饰 -->
+                  <path d="M10 406 C12 394, 21 386, 28 386 C23 394, 17 402, 10 406 Z M10 392 C11 382, 16 376, 21 376" stroke-width="1.2"/>
+                  <g transform="translate(252,0) scale(-1,1)">
+                    <path d="M10 406 C12 394, 21 386, 28 386 C23 394, 17 402, 10 406 Z M10 392 C11 382, 16 376, 21 376" stroke-width="1.2"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="card-face card-back"></div>
+          </div>
+        </div>
+        <div class="demo-note">淡青白玉 + 双翼灵羽冠 + 琥珀蜜金菱石，灵动轻盈。</div>
+      </div>
+
+      <!-- 3. 草木 -->
+      <div class="demo-col">
+        <span class="demo-label">3. 草木（双叶嫩芽冠·新绿玉）</span>
+        <div class="card-stage">
+          <div class="card-3d">
+            <div class="card-face">
+              <div class="card-shell type-plant">
+                <div class="art-recess">
+                  <img class="art-img" src="assets/card-art-f/berry.webp" alt="">
+                  <div class="caption-washi">
+                    <div><span class="name">青果树</span><span class="tag">· 草木</span></div>
+                    <div class="desc">四季结果，可为岛上生灵提供口粮。</div>
+                  </div>
+                </div>
+                <div class="jade-flow"></div>
+                <div class="card-glare"></div>
+              </div>
+              <svg class="ornament-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gPlant" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#eaf2cf"/><stop offset="45%" stop-color="#8da162"/><stop offset="100%" stop-color="#5d723b"/>
+                  </linearGradient>
+                </defs>
+                <g filter="url(#dShadow)" stroke="url(#gPlant)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M84 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H168" stroke-width="1.65"/>
+                  <path d="M88 7.5 H21 Q7.5 7.5 7.5 21 V364 M244.5 364 V21 Q244.5 7.5 231 7.5 H164 M54 408.5 H198" stroke-opacity="0.74" stroke-width="0.95"/>
+                  <!-- 嫩芽双叶枝蔓冠 -->
+                  <path d="M126 5 V-9 M126 -4 C118 -11, 108 -9, 105 -3 C112 -1, 120 -1, 126 -4 Z M126 -4 C134 -11, 144 -9, 147 -3 C140 -1, 132 -1, 126 -4 Z" fill="#82a853" stroke-width="1.2"/>
+                  <path d="M118 4 C104 4, 96 -1, 88 2 M134 4 C148 4, 156 -1, 164 2" stroke-width="1.3"/>
+                  <circle cx="126" cy="6" r="2.3" fill="#6b9e47" stroke="#f6fae8" stroke-width="0.9"/>
+                  <!-- 枝叶底角 -->
+                  <path d="M10 406 C15 396, 22 392, 28 394 C24 400, 17 404, 10 406 Z M14 396 C12 387, 16 380, 22 379" fill="#8da162" fill-opacity="0.45" stroke-width="1.2"/>
+                  <g transform="translate(252,0) scale(-1,1)">
+                    <path d="M10 406 C15 396, 22 392, 28 394 C24 400, 17 404, 10 406 Z M14 396 C12 387, 16 380, 22 379" fill="#8da162" fill-opacity="0.45" stroke-width="1.2"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="card-face card-back"></div>
+          </div>
+        </div>
+        <div class="demo-note">嫩芽白玉 + 抽枝双叶芽冠 + 新绿玉珠，自然植物气息。</div>
+      </div>
+
+      <!-- 4. 建筑 -->
+      <div class="demo-col">
+        <span class="demo-label">4. 建筑（方胜飞檐冠·朱砂珠）</span>
+        <div class="card-stage">
+          <div class="card-3d">
+            <div class="card-face">
+              <div class="card-shell type-building">
+                <div class="art-recess">
+                  <img class="art-img" src="assets/card-art-f/campfire.webp" alt="">
+                  <div class="caption-washi">
+                    <div><span class="name">营火</span><span class="tag">· 建筑</span></div>
+                    <div class="desc">聚拢暖意，提升生灵幸福并照亮夜色。</div>
+                  </div>
+                </div>
+                <div class="jade-flow"></div>
+                <div class="card-glare"></div>
+              </div>
+              <svg class="ornament-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gBld" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f7ddc0"/><stop offset="42%" stop-color="#b5744a"/><stop offset="100%" stop-color="#75472a"/>
+                  </linearGradient>
+                </defs>
+                <g filter="url(#dShadow)" stroke="url(#gBld)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M82 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H170" stroke-width="1.7"/>
+                  <path d="M86 7.5 H21 Q7.5 7.5 7.5 21 V364 M244.5 364 V21 Q244.5 7.5 231 7.5 H166 M52 408.5 H200" stroke-opacity="0.76" stroke-width="0.95"/>
+                  <!-- 方胜飞檐冠 + 朱砂方印 -->
+                  <path d="M90 3 Q108 1 126 -9 Q144 1 162 3" stroke-width="1.6"/>
+                  <path d="M98 1 Q112 -2 126 -13 Q140 -2 154 1" stroke-width="1.1"/>
+                  <rect x="121.5" y="-3" width="9" height="9" transform="rotate(45 126 1.5)" fill="#c25641" stroke="#ffe8cc" stroke-width="1"/>
+                  <!-- 回纹折角底饰 -->
+                  <path d="M10 388 V406 H28 M14 393 V402 H23 M10 380 H16 V386" stroke-width="1.25"/>
+                  <g transform="translate(252,0) scale(-1,1)">
+                    <path d="M10 388 V406 H28 M14 393 V402 H23 M10 380 H16 V386" stroke-width="1.25"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="card-face card-back"></div>
+          </div>
+        </div>
+        <div class="demo-note">暖陶白玉 + 飞檐方胜冠 + 朱砂棱石 + 回纹折角，营造感稳重。</div>
+      </div>
+
+      <!-- 5. 扩地 -->
+      <div class="demo-col">
+        <span class="demo-label">5. 扩地（三重云山冠·青金珠）</span>
+        <div class="card-stage">
+          <div class="card-3d">
+            <div class="card-face">
+              <div class="card-shell type-land">
+                <div class="art-recess">
+                  <img class="art-img" src="assets/card-art-f/meadowland.webp" alt="">
+                  <div class="caption-washi">
+                    <div><span class="name">花甸</span><span class="tag">· 扩地</span></div>
+                    <div class="desc">接上一片芳草花甸，自带青果与白鹿。</div>
+                  </div>
+                </div>
+                <div class="jade-flow"></div>
+                <div class="card-glare"></div>
+              </div>
+              <svg class="ornament-svg" viewBox="0 0 252 416" fill="none">
+                <defs>
+                  <linearGradient id="gLand" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#eaf2f8"/><stop offset="45%" stop-color="#7c96a8"/><stop offset="100%" stop-color="#4e697a"/>
+                  </linearGradient>
+                </defs>
+                <g filter="url(#dShadow)" stroke="url(#gLand)" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M80 3.5 H19 Q3.5 3.5 3.5 19 V397 Q3.5 412.5 19 412.5 H233 Q248.5 412.5 248.5 397 V19 Q248.5 3.5 233 3.5 H172" stroke-width="1.65"/>
+                  <path d="M84 7.5 H21 Q7.5 7.5 7.5 21 V364 M244.5 364 V21 Q244.5 7.5 231 7.5 H168 M54 408.5 H198" stroke-opacity="0.74" stroke-width="0.95"/>
+                  <!-- 三重云山冠 + 青金石 -->
+                  <path d="M92 3 C102 3, 108 -5, 115 -2 C119 -11, 133 -11, 137 -2 C144 -5, 150 3, 160 3" fill="#eef5fa" fill-opacity="0.75" stroke-width="1.35"/>
+                  <path d="M104 3 C109 -2, 115 -2, 119 1 M148 3 C143 -2, 137 -2, 133 1" stroke-width="1.1"/>
+                  <circle cx="126" cy="4" r="2.5" fill="#467aa3" stroke="#eef6fc" stroke-width="0.9"/>
+                  <!-- 云水波纹底角 -->
+                  <path d="M10 406 C17 405, 22 399, 28 399 C32 399, 34 403, 30 405 M10 395 C14 391, 18 386, 22 387" stroke-width="1.2"/>
+                  <g transform="translate(252,0) scale(-1,1)">
+                    <path d="M10 406 C17 405, 22 399, 28 399 C32 399, 34 403, 30 405 M10 395 C14 391, 18 386, 22 387" stroke-width="1.2"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="card-face card-back"></div>
+          </div>
+        </div>
+        <div class="demo-note">月白海青玉 + 三重云山冠 + 青金石 + 云水角纹，契合浮岛拓地。</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.querySelectorAll('.card-stage').forEach((stage) => {
+      stage.addEventListener('click', () => stage.classList.toggle('is-flipped'));
+      stage.addEventListener('pointermove', (e) => {
+        if (stage.classList.contains('is-flipped')) return;
+        const r = stage.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        stage.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        stage.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+        stage.style.setProperty('--ry', ((px - 0.5) * 14).toFixed(2) + 'deg');
+        stage.style.setProperty('--rx', ((0.5 - py) * 14).toFixed(2) + 'deg');
+      });
+      stage.addEventListener('pointerleave', () => {
+        stage.style.setProperty('--rx', '0deg');
+        stage.style.setProperty('--ry', '0deg');
+      });
+    });
+  </script>
+</body>
+</html>

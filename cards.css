@@ -1,0 +1,142 @@
+/* Cards share one printed face across the draw, collection and detail views. */
+.game-app .card-theme {
+  --card-face: #f8f1df;
+  --card-edge: #9f8b65;
+  --card-ink: #4f4633;
+}
+.game-app .card-theme.card-life { --card-face: #eff1df; --card-edge: #788a64; --card-ink: #42583d; }
+.game-app .card-theme.card-building { --card-face: #f4eadb; --card-edge: #a57a59; --card-ink: #694c39; }
+.game-app .card-theme.card-weather { --card-face: #edf2e9; --card-edge: #718e85; --card-ink: #426054; }
+.game-app .card-theme:is(.card-land, .card-terrain) { --card-face: #f3edda; --card-edge: #9a895c; --card-ink: #625639; }
+.game-app .card-theme:is(.card-buff, .buff-card) { --card-face: #f0e8e9; --card-edge: #9c7e83; --card-ink: #684f56; }
+.game-app .card-theme:is(.card-prepare, .prepare-card) { --card-face: #f7ebd8; --card-edge: #af8050; --card-ink: #704f35; }
+
+.game-app dialog[data-mode="draw"] { width: min(635px, calc(100% - 18px)); max-height: 91dvh; }
+.game-app dialog[data-mode="catalog"] { width: min(615px, calc(100% - 18px)); }
+.game-app dialog:is([data-mode="draw"], [data-mode="catalog"], [data-mode="card-detail"]) .dialog-head { margin-bottom: 8px; }
+.game-app dialog[data-mode="draw"] .dialog-text { margin-bottom: 6px; }
+
+.game-app .card-deck {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.45fr) minmax(0, .8fr);
+  align-items: end;
+  gap: clamp(4px, 1.2vw, 9px);
+  margin: 0 auto;
+  padding: 6px 2px 9px;
+}
+.game-app .deck-choice {
+  position: relative;
+  grid-row: 1;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  text-align: center;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.game-app .deck-choice[data-slot="left"] { grid-column: 1; --card-turn: -5deg; --deal-delay: 35ms; --deal-from: 100%; }
+.game-app .deck-choice[data-slot="center"] { grid-column: 2; z-index: 1; --card-turn: 0deg; }
+.game-app .deck-choice[data-slot="right"] { grid-column: 3; --card-turn: 5deg; --deal-delay: 55ms; --deal-from: -100%; }
+.game-app .card-deck.is-single { width: min(100%, 174px); grid-template-columns: minmax(0, 1fr); }
+.game-app .card-deck.is-single .deck-choice { grid-column: 1; --card-turn: 0deg; }
+
+.game-app .paper-card {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  padding: 5px;
+  border: 1px solid var(--card-edge);
+  border-radius: 7px;
+  background: linear-gradient(145deg, #fffcf06e, transparent 45%), var(--card-face);
+  box-shadow: 0 2px 5px #4f473225;
+  color: var(--card-ink);
+  text-align: center;
+}
+.game-app .paper-card::before { content: ""; position: absolute; inset: 2px; border: 1px solid #fffae8a0; border-radius: 5px; pointer-events: none; }
+.game-app .deck-choice .paper-card { pointer-events: none; transform-origin: center 87%; }
+.game-app .card-deck:not(.is-single) .deck-choice:is([data-slot="left"], [data-slot="right"]) .paper-card { transform: rotate(var(--card-turn)) scale(.91); }
+.game-app .deck-choice[aria-pressed="true"] .paper-card { border-color: #536e53; box-shadow: 0 3px 9px #3b503837, inset 0 0 0 1px #8a9b7b; }
+.game-app .deck-choice:is(:hover, :focus-visible) .paper-card { outline: 1px solid #637d5c; outline-offset: 1px; }
+.game-app .deck-choice:focus-visible { z-index: 2; outline: 2px solid #4c795d; outline-offset: 2px; }
+.game-app .card-deck.is-dealing .paper-card { animation: paper-deal 295ms cubic-bezier(.2, .7, .25, 1) var(--deal-delay, 0ms) backwards; }
+.game-app .card-deck[data-shift="left"] { --focus-from: -72%; }
+.game-app .card-deck[data-shift="right"] { --focus-from: 72%; }
+.game-app .card-deck:not(.is-dealing)[data-shift] .deck-choice[data-slot="center"] .paper-card { animation: paper-focus 225ms cubic-bezier(.19, .7, .3, 1) backwards; }
+@keyframes paper-deal {
+  from { translate: var(--deal-from, 0%) 13px; scale: .9; opacity: .42; }
+  to { translate: 0 0; scale: 1; opacity: 1; }
+}
+@keyframes paper-focus {
+  from { translate: var(--focus-from, 0%) 9px; scale: .64; opacity: .84; }
+  to { translate: 0 0; scale: 1; opacity: 1; }
+}
+
+.game-app .card-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  aspect-ratio: 1.1;
+  overflow: hidden;
+  border: 1px solid #9c926f92;
+  border-radius: 4px;
+  background-color: #e6e5ce;
+  background-image: linear-gradient(0deg, #f5efd790, transparent 60%), url("assets/card-habitats.webp");
+  background-position: center, var(--art-x, 0%) var(--art-y, 0%);
+  background-size: 100% 100%, 300% 200%;
+  background-repeat: no-repeat;
+  isolation: isolate;
+}
+.game-app .card-art > :is(.sprite, .creature-art) { display: block; width: 74%; height: 81%; max-height: 157px; object-fit: contain; align-self: end; margin-bottom: 3%; filter: drop-shadow(0 2px 3px #4a47334d); }
+.game-app .card-inscription { min-width: 0; display: grid; gap: 2px; justify-items: center; padding: 3px 2px 1px; overflow-wrap: anywhere; }
+.game-app .card-category { max-width: 100%; padding: 0 4px; border: 1px solid color-mix(in srgb, var(--card-edge) 63%, transparent); border-radius: 3px; color: var(--card-ink); background: #fff9e7b9; font-size: 10px; font-weight: 700; line-height: 1.35; }
+.game-app .card-name { margin: 0; color: var(--card-ink); font: 740 clamp(14px, 3.9vw, 21px)/1.18 var(--serif); overflow-wrap: anywhere; }
+.game-app .card-role { margin: 0; color: #555d49; font-size: 11px; line-height: 1.35; overflow-wrap: anywhere; }
+.game-app .card-deck:not(.is-single) .deck-choice:is([data-slot="left"], [data-slot="right"]) .card-role { font-size: 10px; }
+
+.game-app .draw-controls { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px 8px; margin-top: 4px; padding-top: 7px; border-top: 1px solid #cbbfa5; }
+.game-app .draw-controls .button { min-height: 44px; min-width: 68px; max-width: 100%; white-space: normal; }
+.game-app .draw-count { flex: 1 1 85px; min-width: 0; color: #51604c; font-size: 12px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.game-app .draw-rules { min-width: 0; padding: 0 2px; color: #59604f; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.game-app .draw-controls .draw-rules { flex: 1 0 100%; order: 1; }
+.game-app .draw-rules summary { display: list-item; min-height: 44px; padding: 11px 0; color: #4b634c; font-weight: 670; cursor: pointer; }
+.game-app .draw-rules p { margin: 0 0 6px; }
+.game-app .draw-first-note { padding: 6px 8px; border-inline-start: 2px solid #8e9e79; background: #edf0e1; color: #4b604b; font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+
+.game-app .paper-catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr)); gap: 7px; }
+.game-app .catalog-entry { display: block; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; text-align: center; }
+.game-app .catalog-entry:is(:hover, :focus-visible) .paper-card { border-color: #637d5c; box-shadow: 0 3px 7px #4a614331; }
+.game-app .catalog-entry .paper-card { min-height: 100%; pointer-events: none; }
+.game-app .catalog-entry .card-name { font-size: 16px; }
+.game-app .catalog-entry .card-role { font-size: 10px; }
+.game-app .card-detail-face { width: min(100%, 202px); margin: 0 auto 9px; }
+.game-app .card-detail-face .card-name { font-size: 21px; }
+.game-app .card-detail-face .card-role { font-size: 12px; }
+.game-app .card-detail-rules { margin: 0 0 7px; padding: 6px 8px; border: 1px solid #c8bda4; border-radius: 5px; background: #f6efdf; color: #505a47; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+
+.game-app .hand-card.card-theme { border-inline-start-color: var(--card-edge); background: var(--card-face); }
+.game-app .hand-card.card-theme[aria-pressed="true"] { border-color: #9f7950; background: #f3e5c7; }
+.game-app .hand-card.card-theme .card-name { text-align: start; font: 720 13px/1.3 var(--sans); }
+.game-app .hand-card.card-theme .card-role { font-size: 10px; }
+.game-app .hand-card.card-theme .card-art { width: 42px; height: 42px; }
+.game-app .hand-card.card-theme .card-art > :is(.sprite, .creature-art) { width: 84%; height: 85%; }
+
+@media (max-width: 360px) {
+  .game-app dialog[data-mode="draw"] { padding: 9px; }
+  .game-app .card-deck { grid-template-columns: minmax(0, .83fr) minmax(0, 1.34fr) minmax(0, .83fr); gap: 3px; }
+  .game-app .paper-card { padding: 4px; }
+  .game-app .card-deck:not(.is-single) .deck-choice:is([data-slot="left"], [data-slot="right"]) .paper-card { transform: rotate(var(--card-turn)) scale(.92); }
+  .game-app .card-name { font-size: 14px; }
+  .game-app .card-role { font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-app .card-deck.is-dealing .paper-card,
+  .game-app .card-deck:not(.is-dealing)[data-shift] .deck-choice[data-slot="center"] .paper-card { animation: none; }
+}

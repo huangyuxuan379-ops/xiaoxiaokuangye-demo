@@ -1,0 +1,223 @@
+/* The opening HUD is attached to the 3D scene. The classic opening stays in its own flow. */
+.world-first-3d { display: none; }
+.game-app[data-world-view] #scene[data-renderer="three"] > .world-first-3d {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.game-app[data-world-view][data-cinema] #scene[data-renderer="three"] > .world-first-3d { display: none; }
+.world-first-3d-prompt {
+  position: absolute;
+  inset: 19px 10px auto;
+  width: fit-content;
+  max-width: calc(100% - 20px);
+  margin-inline: auto;
+  color: var(--world-view-ink);
+  font: 650 14px/1.45 var(--sans);
+  text-align: center;
+}
+.world-first-3d-leaders { position: absolute; inset: 0; }
+.world-first-3d-anchor { position: absolute; left: 0; top: 0; }
+.world-first-3d-anchor::before {
+  content: "";
+  position: absolute;
+  inset: -5px auto auto -16px;
+  width: 32px;
+  height: 11px;
+  border: 1px solid #f2e9afcf;
+  border-radius: 50%;
+  background: #dcd49c36;
+  box-shadow: 0 0 6px #30402d55;
+}
+.world-first-3d-anchor::after {
+  content: "";
+  position: absolute;
+  left: min(0px, var(--leader-offset, 0px));
+  top: 0;
+  width: var(--leader-line-width, 0px);
+  height: 1px;
+  background: #f2e9afcf;
+}
+.world-first-3d-leader {
+  position: absolute;
+  inset: auto auto -31px var(--leader-offset, 0px);
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  width: 66px;
+  min-height: 92px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #eff4e7;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.world-first-3d-leader[data-clan="elf"] { --portrait-x: 50%; --leader-tone: #435939; }
+.world-first-3d-leader[data-clan="human"] { --portrait-x: 100%; --leader-tone: #3d535b; }
+.world-first-3d-portrait {
+  width: 61px;
+  aspect-ratio: 1;
+  margin-block-end: -3px;
+  background: url("assets/founder-field-study.webp") var(--portrait-x, 0%) center / 300% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px #293e2b73);
+}
+.world-first-3d-leader :is(b, small) {
+  display: block;
+  width: max-content;
+  min-width: 48px;
+  max-width: 100%;
+  padding-inline: 5px;
+  background: var(--leader-tone, #604d37);
+}
+.world-first-3d-leader b {
+  padding-top: 2px;
+  border-radius: 7px 7px 0 0;
+  font: 750 12px/1.2 var(--sans);
+}
+.world-first-3d-leader small {
+  padding-bottom: 3px;
+  border-radius: 0 0 7px 7px;
+  color: #fff6d8;
+  font: 580 10px/1.2 var(--sans);
+}
+.world-first-3d-leader:is(:hover, :focus-visible) :is(b, small) { background: #263f33; }
+.world-first-3d-leader:focus-visible { outline: 2px solid #faf4c6; outline-offset: 1px; }
+.world-first-3d-gestures {
+  position: absolute;
+  inset: auto 10px 58px;
+  margin: 0;
+  color: var(--world-view-muted);
+  font: 580 11px/1.4 var(--sans);
+  text-align: center;
+}
+.world-first-3d-touch { display: none; }
+@media (pointer: coarse) {
+  .world-first-3d-touch { display: inline; }
+  .world-first-3d-wheel { display: none; }
+}
+.world-first-3d-reset {
+  position: absolute;
+  inset: auto max(10px, env(safe-area-inset-right, 0px)) 6px auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--world-view-dock);
+  color: var(--world-view-ink);
+  font: 650 11px/1 var(--sans);
+  pointer-events: auto;
+}
+.world-first-3d-reset svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.game-app[data-world-view].is-placing .world-first-3d-reset { visibility: hidden; }
+
+.game-app[data-world-view][data-first-session]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #world-controls {
+  display: none;
+}
+.game-app[data-world-view][data-first-session="choose"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #first-session,
+.game-app[data-world-view][data-first-session]:not([data-cinema]) #scene[data-renderer="three"]:has(> .world-first-3d:is([data-step="choose"], [data-step="place"]):not([hidden])) > :is(.world-heading, .world-camera-hint) {
+  display: none;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #first-session {
+  position: relative;
+  width: min(100%, 440px);
+  justify-self: center;
+  padding-block: 3px 2px;
+  background: transparent;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #first-session .session-heading {
+  justify-content: center;
+  text-align: center;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #session-title { display: none; }
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #first-session #session-body {
+  color: var(--world-view-ink);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) .playfield > #hand {
+  position: relative;
+  background: transparent;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])):has(#hand-cards > .session-current-card:only-child) :is(#session-feedback, .placement-status-slot) {
+  position: absolute;
+  z-index: 2;
+  inset: 100% 6px auto auto;
+  width: min(140px, calc(50% - 67px));
+  min-height: 0;
+  pointer-events: none;
+}
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #hand:has(#hand-cards > .session-current-card:only-child) .placement-status-slot { inset-block-start: 4px; }
+.game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) #hand:has(#hand-cards > .session-current-card:only-child) #placement-readout {
+  position: static;
+  min-height: 0;
+}
+.game-app[data-world-view][data-first-session="place"].is-placing:has(#scene[data-renderer="three"]) #session-feedback { visibility: hidden; }
+.game-app[data-world-view][data-first-session="place"] #scene[data-renderer="three"] #world-orbit-controls {
+  inset-inline-start: 10px;
+  transform: none;
+}
+.game-app[data-world-view][data-first-session="place"] #scene[data-renderer="three"] #placement-bar {
+  inset: auto 68px 6px auto;
+  width: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.game-app[data-world-view][data-first-session="place"] #scene[data-renderer="three"] #placement-text { display: none; }
+.game-app[data-world-view][data-first-session="place"] #scene[data-renderer="three"] #placement-bar .button {
+  padding-inline: 9px;
+  border-radius: 999px;
+  background: var(--world-view-dock);
+  font-size: 11px;
+}
+
+@media (max-width: 740px) {
+  .world-first-3d-prompt { inset-block-start: calc(51px + env(safe-area-inset-top, 0px)); }
+  .game-app[data-world-view][data-first-session="choose"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])) .playfield {
+    min-height: 0;
+    grid-template-rows: auto;
+  }
+  .game-app[data-world-view][data-first-session="choose"][data-camp]:not([data-cinema]) #scene[data-renderer="three"]:has(> .world-first-3d:not([hidden])) {
+    height: max(285px, calc(100vh - 14px));
+    height: max(285px, calc(100dvh - 14px - env(safe-area-inset-bottom, 0px)));
+  }
+  .game-app[data-world-view][data-first-session="place"][data-camp]:not([data-cinema]) #scene[data-renderer="three"]:has(> .world-first-3d:not([hidden])) {
+    height: clamp(247px, calc(100vh - 171px), 700px);
+    height: clamp(247px, calc(100dvh - 171px - env(safe-area-inset-bottom, 0px)), 700px);
+  }
+}
+
+@media (max-width: 740px) and (min-height: 700px) {
+  .world-first-3d-prompt { inset-block-start: max(72px, calc(50% - 190px)); }
+}
+
+@media (360px <= width <= 740px) and (min-height: 700px) {
+  .game-app[data-world-view][data-first-session="place"]:has(#scene[data-renderer="three"] > .world-first-3d:not([hidden])):has(#hand-cards > .session-current-card:only-child) :is(#first-session, #hand) {
+    z-index: 8;
+    transform: translateY(-112px);
+  }
+  .game-app[data-world-view][data-first-session="place"] #scene[data-renderer="three"] #world-orbit-controls .world-orbit-label {
+    position: absolute;
+    inset: auto auto calc(100% + 4px) 50%;
+    transform: translateX(-50%);
+  }
+}
